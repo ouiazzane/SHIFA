@@ -7,6 +7,11 @@ const DisponibiliteSchema = new mongoose.Schema({
   praticien: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Personne"
+  },
+  statut: {
+    type: String,
+    enum: ['libre', 'réservé', 'bloqué'],
+    default: 'libre'
   }
 });
 

@@ -3,6 +3,7 @@ const cors = require("cors");
 const mongoose = require("mongoose");
 const jwt = require("jsonwebtoken");
 const slotRoutes = require("./routes/slotRoutes");
+const practitionerRoutes = require("./routes/practitionerRoutes");
 require("dotenv").config(); // Pour lire le fichier .env
 
 const app = express();
@@ -30,7 +31,8 @@ app.get("/api/test-token", (req, res) => {
   res.json({ token, message: "Copie ce token dans Postman > Headers > Authorization > Bearer <token>" });
 });
 
-// Montage de la route des créneaux
+// Montage des routes
+app.use("/api/practitioners", practitionerRoutes);
 app.use("/api/slots", slotRoutes);
 
 const PORT = process.env.PORT || 5000;

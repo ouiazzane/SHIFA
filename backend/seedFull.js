@@ -41,13 +41,15 @@ const run = async () => {
     date: new Date('2026-05-10'),
     heureDebut: '09:00',
     heureFin: '12:00',
-    praticien: praticiens[0]._id
+    praticien: praticiens[0]._id,
+    statut: 'libre'
   });
   const dispo2 = await Disponibilite.create({
     date: new Date('2026-05-11'),
     heureDebut: '14:00',
     heureFin: '17:00',
-    praticien: praticiens[1]._id
+    praticien: praticiens[1]._id,
+    statut: 'libre'
   });
 
   // RendezVous

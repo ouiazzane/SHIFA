@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './App.css'
-import CalendarPage from './components/CalendarPage'
+import CalendarPage from './components/calendirier/CalendarPage'
 import type { Disponibilite } from './types/models'
 import PractitionerList from "./components/practicioner/PractitionerList";
 import PractitionerDetail from "./components/practicioner/PractitionerDetail";

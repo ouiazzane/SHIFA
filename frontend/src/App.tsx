@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './App.css'
 import CalendarPage from './components/CalendarPage'
 import type { Disponibilite } from './types/models'
+import PractitionerList from "./components/practicioner/PractitionerList";
+import PractitionerDetail from "./components/practicioner/PractitionerDetail";
 
 function App() {
 
@@ -13,10 +15,13 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* Page d'accueil — garde ton contenu Vite ou remplace */}
-        <Route path="/" element={<h1>Accueil Cabinet Pédiatrique</h1>} />
+        {/* ✅ Page principale = liste */}
+        <Route path="/" element={<PractitionerList />} />
 
-        {/* Page calendrier — accessible via /rendez-vous */}
+        {/* ✅ Détail */}
+        <Route path="/practitioners/:id" element={<PractitionerDetail />} />
+
+        {/* ✅ Calendrier */}
         <Route
           path="/rendez-vous"
           element={

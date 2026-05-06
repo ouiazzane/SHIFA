@@ -1,39 +1,51 @@
 /**
  * slotService.ts
- * Service API — Disponibilités
+ * Service API — Sprint 2
+ * Utilise axios (API) au lieu de fetch()
  */
+import type { Disponibilite } from '../types/models'
+import API from '../api/axios'  // ← importe ton fichier axios
 
-import type { Disponibilite } from '../types/models';
+const getToken = (): string => localStorage.getItem('token') ?? ''
 
-const BASE_URL: string =
-  (import.meta.env as Record<string, string>)['VITE_API_URL']
-  ?? 'http://localhost:5000/api';
+// ════════════════════════════════════════
+// F2 — CRÉNEAUX
+// ════════════════════════════════════════
 
-const getToken = (): string => localStorage.getItem('token') ?? '';
-
+// GET /api/slots?practitionerId=&date=
 export async function fetchSlots(
   practitionerId: string,
   date: string
 ): Promise<Disponibilite[]> {
-  const params = new URLSearchParams({ practitionerId, date });
-  const res = await fetch(`${BASE_URL}/slots?${params}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${getToken()}`,
-    },
-  });
-  if (!res.ok) throw new Error(`Erreur ${res.status}`);
-  return res.json() as Promise<Disponibilite[]>;
+  const res = await API.get('/api/slots', {
+    params: { practitionerId, date },
+    headers: { Authorization: `Bearer ${getToken()}` },
+  })
+  return res.data as Disponibilite[]
 }
 
+// Jours disponibles du mois
 export async function fetchAvailableDays(
   practitionerId: string,
   month: string
 ): Promise<string[]> {
-  const params = new URLSearchParams({ practitionerId, month, statut: 'libre' });
-  const res = await fetch(`${BASE_URL}/slots/days?${params}`, {
-    headers: { Authorization: `Bearer ${getToken()}` },
-  });
-  if (!res.ok) throw new Error(`Erreur ${res.status}`);
-  return res.json() as Promise<string[]>;
+  const [year, mon] = month.split('-').map(Number)
+  const daysInMonth = new Date(year, mon, 0).getDate()
+  const available: string[] = []
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = `${month}-${String(d).padStart(2, '0')}`
+    try {
+      const res = await API.get('/api/slots', {
+        params: { practitionerId, date },
+        headers: { Authorization: `Bearer ${getToken()}` },
+      })
+      const slots: Disponibilite[] = res.data
+      if (slots.some(s => s.statut === 'libre')) available.push(date)
+    } catch {
+      continue
+    }
+  }
+  return available
 }
+

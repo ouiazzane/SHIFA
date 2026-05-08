@@ -34,6 +34,7 @@ app.get("/api/test-token", (req, res) => {
 // Montage des routes
 app.use("/api/practitioners", practitionerRoutes);
 app.use("/api/slots", slotRoutes);
+app.use("/api/rendezvous", require("./routes/rendezVousRoutes"));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

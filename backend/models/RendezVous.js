@@ -1,18 +1,39 @@
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
 const RendezVousSchema = new mongoose.Schema({
-  date: Date,
-  heure: String,
-  motif: String,
-  statut: String,
-  patient: {
+  patientId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Personne"
+    ref: 'Personne',
+    required: true
   },
-  praticien: {
+  praticienId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Personne"
+    ref: 'Personne',
+    required: true
+  },
+  slotId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Disponibilite',
+    required: true
+  },
+  date: {
+    type: Date,
+    required: true
+  },
+  heure: {
+    type: String,
+    required: true
+  },
+  motif: {
+    type: String,
+    required: true
+  },
+  statut: {
+    type: String,
+    enum: ['confirmé', 'annulé', 'en attente'],
+    default: 'en attente',
+    required: true
   }
 });
 
-module.exports = mongoose.model("RendezVous", RendezVousSchema);
+module.exports = mongoose.model('RendezVous', RendezVousSchema);

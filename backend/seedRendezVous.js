@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
-const RendezVous = require('./models/Appointment');
+const RendezVous = require('./models/RendezVous');
 const Personne = require('./models/Personne');
 const Disponibilite = require('./models/Disponibilite');
 

@@ -17,7 +17,7 @@ export async function fetchSlots(
   practitionerId: string,
   date: string
 ): Promise<Disponibilite[]> {
-  const res = await API.get('/api/slots', {
+  const res = await API.get('/slots', {
     params: { practitionerId, date },
     headers: { Authorization: `Bearer ${getToken()}` },
   })
@@ -36,7 +36,7 @@ export async function fetchAvailableDays(
   for (let d = 1; d <= daysInMonth; d++) {
     const date = `${month}-${String(d).padStart(2, '0')}`
     try {
-      const res = await API.get('/api/slots', {
+      const res = await API.get('/slots', {
         params: { practitionerId, date },
         headers: { Authorization: `Bearer ${getToken()}` },
       })

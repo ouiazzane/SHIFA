@@ -8,6 +8,14 @@ export const getPractitionerById = (id: string) => {
   return API.get(`/practitioners/${id}`);
 };
 
-export const getSlots = (id: string, date: string) => {
-  return API.get(`/slots?practitionerId=${id}&date=${date}`);
+// ✅ GET SLOTS
+export const getSlots = (id: string, date?: string) => {
+
+  // si aucune date → aujourd’hui
+  const selectedDate =
+    date || new Date().toISOString().split("T")[0];
+
+  return API.get(
+    `/slots?practitionerId=${id}&date=${selectedDate}`
+  );
 };

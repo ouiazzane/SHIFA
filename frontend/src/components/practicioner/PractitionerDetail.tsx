@@ -25,15 +25,23 @@ const PractitionerDetail = () => {
   }, [id]);
 
   // Chargement slots
-  useEffect(() => {
-    if (id && tab === "slots") {
-      const today = new Date().toISOString().split("T")[0];
+ useEffect(() => {
+  if (id && tab === "slots") {
+    const today = new Date();
 
-      getSlots(id, today)
-        .then((res) => setSlots(res.data))
-        .catch(() => alert("Erreur slots"));
-    }
-  }, [id, tab]);
+    const dateFrom = new Date(today);
+    const dateTo = new Date();
+    dateTo.setDate(today.getDate() + 7); // week view
+
+    getSlots(id, dateFrom.toISOString().split("T")[0])
+      .then((res) => {
+        setSlots(res.data);
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+  }
+}, [id, tab]);
 
   if (!p) return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">

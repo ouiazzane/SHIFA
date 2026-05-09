@@ -94,23 +94,23 @@ function App() {
             />
           }
         />
-{/* ✅ Booking */}
-<Route
-  path="/booking"
-  element={<BookingStepper />}
-/>
+ {/* ✅ Booking */}
+  <Route
+    path="/booking/:practitionerId"
+    element={<BookingStepper />}
+  />
 
-{/* ✅ Mes rendez-vous */}
-<Route
-  path="/my-rdv"
-  element={<MyAppointments />}
-/>
+  {/* ✅ Mes rendez-vous */}
+  <Route
+    path="/my-appointments"
+    element={<MyAppointments />}
+  />
 
-{/* ✅ Modifier rendez-vous */}
-<Route
-  path="/rdv/edit/:id"
-  element={<EditAppointmentWrapper />}
-/>
+  {/* ✅ Modifier rendez-vous */}
+  <Route
+    path="/rdv/edit/:id"
+    element={<EditAppointmentWrapper />}
+  />
       </Routes>
     </BrowserRouter>
   )

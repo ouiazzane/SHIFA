@@ -1,32 +1,53 @@
 const express = require("express");
+const cors = require("cors");
 const dotenv = require("dotenv");
+const jwt = require("jsonwebtoken");
 const connectDB = require("./config/db");
 
+// Configuration
 dotenv.config();
 connectDB();
 
 const app = express();
+
+// Middlewares
+app.use(cors());
 app.use(express.json());
 
-const jwt = require('jsonwebtoken');
+// Routes de base
+app.get("/", (req, res) => {
+  res.send("Backend SHIFA fonctionne 🚀");
+});
 
-// Route temporaire pour générer un token de patient pour les tests Postman
+// --- Routes de Test pour Postman ---
+
+// Token Praticien
+app.get("/api/test-token", (req, res) => {
+  const token = jwt.sign(
+    { id: "65b2a1c9e4b01234567890ab", role: "praticien" },
+    process.env.JWT_SECRET || "fallback_secret",
+    { expiresIn: "1h" }
+  );
+  res.json({ token, role: "praticien", message: "Copie ce token dans Postman > Headers > Authorization > Bearer <token>" });
+});
+
+// Token Patient
 app.get('/api/test-patient-token', (req, res) => {
   const token = jwt.sign(
     { id: "65b2a1c9e4b01234567890cc", role: "patient" },
-    process.env.JWT_SECRET || "b59c67bf196a4758191e42f76670ceba65fa2afeb609e3e15f36e44f8087948a",
+    process.env.JWT_SECRET || "fallback_secret",
     { expiresIn: "1h" }
   );
-  res.json({ token, message: "Copiez ce token dans Postman > Headers > Authorization : Bearer <token>" });
+  res.json({ token, role: "patient", message: "Copiez ce token dans Postman > Headers > Authorization : Bearer <token>" });
 });
 
-// Routes praticiens
+// --- Montage des API ---
 app.use('/api/practitioners', require('./routes/practitionerRoutes'));
-// Route créneaux/disponibilités
 app.use('/api/slots', require('./routes/slotRoutes'));
-// Route rendez-vous
 app.use('/api/rendezvous', require('./routes/rendezVousRoutes'));
 
-app.listen(process.env.PORT, () => {
-  console.log("Serveur lancé");
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`✅ Serveur lancé sur http://localhost:${PORT}`);
 });
+

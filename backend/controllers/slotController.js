@@ -4,14 +4,21 @@ const Disponibilite = require('../models/Disponibilite');
 exports.getSlots = async (req, res) => {
   try {
     const { practitionerId, date } = req.query;
+
+    console.log("DEBUG:", practitionerId, date);
+
     if (!practitionerId || !date) {
       return res.status(400).json({ error: 'practitionerId et date requis' });
     }
+
     const slots = await Disponibilite.find({
-      praticien: practitionerId,
-      date: new Date(date)
+      praticien: practitionerId
     });
+
+    console.log("ALL SLOTS:", slots);
+
     res.json(slots);
+
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

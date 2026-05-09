@@ -20,8 +20,8 @@ interface CalendarPageProps {
 
 const CalendarPage: React.FC<CalendarPageProps> = ({
   practitionerId,
-  practitionerName = 'Dr. Amina Bensouda',
-  practitionerSpecialite = 'Pédiatrie générale',
+  practitionerName = '',
+  practitionerSpecialite = '',
   practitionerPhoto,
   onSlotConfirm,
 }) => {

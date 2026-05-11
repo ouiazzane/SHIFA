@@ -13,11 +13,7 @@ function MyAppointments() {
 
   const navigate = useNavigate();
 
-  // Charger RDV
-  useEffect(() => {
-    fetchAppointments();
-  }, []);
-
+   
   const fetchAppointments = async () => {
     try {
       const res = await API.get("/rendezvous/my");
@@ -29,6 +25,12 @@ function MyAppointments() {
       setLoading(false);
     }
   };
+
+  // Charger RDV
+  useEffect(() => {
+    fetchAppointments();
+  }, []);
+ 
 
   // Supprimer RDV
   const handleCancel = async (id: string) => {

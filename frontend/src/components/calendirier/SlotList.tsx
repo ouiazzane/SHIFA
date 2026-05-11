@@ -135,12 +135,12 @@ const SlotList: React.FC<SlotListProps> = ({
         <ul className="flex flex-col gap-2 flex-1" role="listbox">
           {slots.map((slot: Disponibilite) => {
             const isLibre = slot.statut === 'libre'
-            const isSelected = selectedSlot?.idDisponibilite === slot.idDisponibilite
+            const isSelected = selectedSlot?._id === slot._id
             const config = STATUT_CONFIG[slot.statut]
 
             return (
               <li
-                key={slot.idDisponibilite}
+                key={slot._id}
                 role="option"
                 aria-selected={isSelected}
                 aria-disabled={!isLibre}

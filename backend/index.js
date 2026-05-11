@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const jwt = require("jsonwebtoken");
 const slotRoutes = require("./routes/slotRoutes");
 const practitionerRoutes = require("./routes/practitionerRoutes");
+const rendezVousRoutes = require("./routes/rendezVousRoutes");
 require("dotenv").config(); // Pour lire le fichier .env
 
 const app = express();
@@ -34,6 +35,7 @@ app.get("/api/test-token", (req, res) => {
 // Montage des routes
 app.use("/api/practitioners", practitionerRoutes);
 app.use("/api/slots", slotRoutes);
+app.use("/api/rendezvous", rendezVousRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

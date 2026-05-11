@@ -9,6 +9,7 @@ import PractitionerDetail from './components/practicioner/PractitionerDetail'
 import BookingStepper from './components/booking/BookingStepper'
 import MyAppointments from './components/booking/MyAppointments'
 import EditAppointment from './components/booking/EditAppointment'
+import AdminRendezVous from './components/admin/AdminRendezVous'
 
 import API from './api/axios'
 
@@ -111,6 +112,7 @@ function App() {
     path="/rdv/edit/:id"
     element={<EditAppointmentWrapper />}
   />
+  <Route path="/admin/rendez-vous" element={<AdminRendezVous />} />
       </Routes>
     </BrowserRouter>
   )

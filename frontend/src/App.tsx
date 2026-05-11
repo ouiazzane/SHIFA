@@ -1,10 +1,73 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+
 import './App.css'
-import CalendarPage from './components/CalendarPage'
+
+import CalendarPage from './components/calendirier/CalendarPage'
+import PractitionerList from './components/practicioner/PractitionerList'
+import PractitionerDetail from './components/practicioner/PractitionerDetail'
+import BookingStepper from './components/booking/BookingStepper'
+import MyAppointments from './components/booking/MyAppointments'
+import EditAppointment from './components/booking/EditAppointment'
+
+import API from './api/axios'
+
 import type { Disponibilite } from './types/models'
 
-function App() {
+interface Practitioner {
+  _id: string
+  nom: string
+  prenom: string
+}
 
+function CalendarPageWrapper({
+  onSlotConfirm,
+}: {
+  onSlotConfirm: (slot: Disponibilite) => void
+}) {
+  const { id } = useParams()
+
+  const [practitioner, setPractitioner] =
+    useState<Practitioner | null>(null)
+
+  useEffect(() => {
+    const fetchPractitioner = async () => {
+      try {
+        const res = await API.get(`/practitioners/${id}`)
+        setPractitioner(res.data)
+      } catch (err) {
+        console.error(err)
+      }
+    }
+
+    if (id) {
+      fetchPractitioner()
+    }
+  }, [id])
+
+  if (!practitioner) {
+    return <p>Chargement...</p>
+  }
+
+  return (
+    <CalendarPage
+      practitionerId={practitioner._id}
+      practitionerName={`Dr. ${practitioner.prenom} ${practitioner.nom}`}
+      onSlotConfirm={onSlotConfirm}
+    />
+  )
+}
+function EditAppointmentWrapper() {
+  const { id } = useParams()
+
+  if (!id) {
+    return <p>Rendez-vous introuvable</p>
+  }
+
+  return <EditAppointment id={id} />
+}
+
+function App() {
   const handleSlotConfirm = (slot: Disponibilite): void => {
     console.log('Créneau confirmé :', slot)
   }
@@ -13,21 +76,41 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* Page d'accueil — garde ton contenu Vite ou remplace */}
-        <Route path="/" element={<h1>Accueil Cabinet Pédiatrique</h1>} />
+        {/* ✅ Liste praticiens */}
+        <Route path="/" element={<PractitionerList />} />
 
-        {/* Page calendrier — accessible via /rendez-vous */}
+        {/* ✅ Détail praticien */}
         <Route
-          path="/rendez-vous"
+          path="/practitioners/:id"
+          element={<PractitionerDetail />}
+        />
+
+        {/* ✅ Calendrier dynamique */}
+        <Route
+          path="/rendez-vous/:id"
           element={
-            <CalendarPage
-              practitionerId="64abc123"
-              practitionerName="Dr. Amina Bensouda"
+            <CalendarPageWrapper
               onSlotConfirm={handleSlotConfirm}
             />
           }
         />
+ {/* ✅ Booking */}
+  <Route
+    path="/booking/:practitionerId"
+    element={<BookingStepper />}
+  />
 
+  {/* ✅ Mes rendez-vous */}
+  <Route
+    path="/my-appointments"
+    element={<MyAppointments />}
+  />
+
+  {/* ✅ Modifier rendez-vous */}
+  <Route
+    path="/rdv/edit/:id"
+    element={<EditAppointmentWrapper />}
+  />
       </Routes>
     </BrowserRouter>
   )

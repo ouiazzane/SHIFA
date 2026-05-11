@@ -58,8 +58,9 @@ const run = async () => {
     heure: '09:30',
     motif: 'Consultation enfant',
     statut: 'confirmé',
-    patient: patients[0]._id,
-    praticien: praticiens[0]._id
+    patientId: patients[0]._id,
+    praticienId: praticiens[0]._id,
+    slotId: dispo1._id
   });
 
   // Notification

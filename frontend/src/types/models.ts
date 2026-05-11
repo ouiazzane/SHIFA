@@ -7,13 +7,13 @@
 export type StatutDisponibilite = 'libre' | 'réservé' | 'bloqué';
 
 export interface Disponibilite {
-  idDisponibilite: number;
-  date:            string;   // YYYY-MM-DD  (Date dans le DC)
-  heureDebut:      string;   // HH:mm       (Time dans le DC)
-  heureFin:        string;   // HH:mm       (Time dans le DC)
-  statut:          StatutDisponibilite;
+  _id: string;
+  date: string;
+  heureDebut: string;
+  heureFin: string;
+  praticien: string;
+  statut: 'libre' | 'réservé' | 'bloqué';
 }
-
 // ── Personne (abstract) ──
 export interface Personne {
   id:        number;

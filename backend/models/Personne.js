@@ -6,9 +6,11 @@ const PersonneSchema = new mongoose.Schema({
   telephone: String,
   email: String,
   password: String,
+    resetToken: String,
+    resetTokenExpiry: Date,
   role: {
     type: String,
-    enum: ["patient", "praticien", "admin"],
+      enum: ["parent", "patient", "praticien", "admin"],
     required: true
   },
   adresse: String,
@@ -18,6 +20,13 @@ const PersonneSchema = new mongoose.Schema({
   bio: String,
   photo: String, // URL ou base64
   anneesExperience: Number
-});
+  });
+
+  // Hash du mot de passe avant sauvegarde
+  const bcrypt = require('bcrypt');
+  PersonneSchema.pre('save', async function() {
+    if (!this.isModified('password')) return;
+    this.password = await bcrypt.hash(this.password, 10);
+  });
 
 module.exports = mongoose.model("Personne", PersonneSchema);

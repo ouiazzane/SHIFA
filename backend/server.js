@@ -19,10 +19,12 @@ app.use(express.json());
 const slotRoutes = require("./routes/slotRoutes");
 const practitionerRoutes = require("./routes/practitionerRoutes");
 const rendezVousRoutes = require("./routes/rendezVousRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 app.use("/api/practitioners", practitionerRoutes);
 app.use("/api/slots", slotRoutes);
 app.use("/api/rendezvous", rendezVousRoutes);
+app.use("/api/auth", authRoutes);
 
 // 🧪 Home
 app.get("/", (req, res) => {

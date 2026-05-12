@@ -12,6 +12,8 @@ import EditAppointment from './components/booking/EditAppointment'
 import AdminRendezVous from './components/admin/AdminRendezVous'
 import LoginPage from './authentification/login'
 import HomePage from "./pages/HomePage";
+import Register from './authentification/register';
+import  AdminDashboard from './components/admin/AdminInterface'
 
 import API from './api/axios'
 
@@ -126,6 +128,8 @@ function App() {
     element={<EditAppointmentWrapper />}
   />
   <Route path="/admin/rendez-vous" element={<AdminRendezVous />} />
+  <Route path="/register" element={<Register />} />
+  <Route path="/admin/admininterface" element={< AdminDashboard/>} />
       </Routes>
     </BrowserRouter>
   )

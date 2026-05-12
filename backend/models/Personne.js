@@ -4,7 +4,11 @@ const PersonneSchema = new mongoose.Schema({
   nom: String,
   prenom: String,
   telephone: String,
-  email: String,
+  email: {
+    type: String,
+    required: true,
+    unique: true
+  },
   password: String,
     resetToken: String,
     resetTokenExpiry: Date,

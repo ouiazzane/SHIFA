@@ -1,15 +1,40 @@
+const jwt = require('jsonwebtoken');
+
+/**
+ * Middleware pour sécuriser les routes via JWT
+ * @param {string} roleRequis - Facultatif : 'patient' ou 'praticien'
+ */
 const authMiddleware = (roleRequis) => {
   return (req, res, next) => {
-    // 🔓 AUTHENTIFICATION DÉSACTIVÉE TEMPORAIREMENT
-    // On injecte un utilisateur fictif pour éviter que les contrôleurs ne plantent
-    if (roleRequis === 'praticien') {
-      req.user = { id: "65b2a1c9e4b01234567890ab", role: "praticien" };
-    } else {
-      req.user = { id: "65b2a1c9e4b01234567890cc", role: "patient" };
+    // 1. Récupérer le token du header Authorization
+    // Format attendu : "Bearer <votre_token>"
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+
+    if (!token) {
+      return res.status(401).json({ 
+        error: 'Accès refusé. Vous devez être connecté pour accéder à cette ressource.' 
+      });
     }
 
-    console.log(`🔓 Mode Sans-Auth : Accès autorisé en tant que ${req.user.role}`);
-    next();
+    try {
+      // 2. Vérifier la validité du token
+      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret');
+      
+      // On attache les infos de l'utilisateur à la requête (id, role)
+      req.user = decoded;
+
+      // 3. Vérification optionnelle du rôle (si spécifié pour la route)
+      if (roleRequis && req.user.role !== roleRequis) {
+        return res.status(403).json({ 
+          error: `Accès interdit. Cette action nécessite le rôle : ${roleRequis}` 
+        });
+      }
+
+      next();
+    } catch (err) {
+      return res.status(401).json({ error: 'Session invalide ou expirée. Veuillez vous reconnecter.' });
+    }
   };
 };
 

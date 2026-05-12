@@ -10,6 +10,8 @@ import BookingStepper from './components/booking/BookingStepper'
 import MyAppointments from './components/booking/MyAppointments'
 import EditAppointment from './components/booking/EditAppointment'
 import AdminRendezVous from './components/admin/AdminRendezVous'
+import LoginPage from './authentification/login'
+import HomePage from "./pages/HomePage";
 
 import API from './api/axios'
 
@@ -76,9 +78,20 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-
+         {/* =========================
+            HOME PAGE
+        ========================== */}
+        <Route
+          path="/"
+          element={<HomePage />}
+        />
+       {/* ✅ Login */}
+<Route
+  path="/login"
+  element={<LoginPage />}
+/>
         {/* ✅ Liste praticiens */}
-        <Route path="/" element={<PractitionerList />} />
+        <Route path="/praticiens" element={<PractitionerList />} />
 
         {/* ✅ Détail praticien */}
         <Route

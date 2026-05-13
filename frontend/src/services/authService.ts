@@ -29,6 +29,10 @@ export interface LoginResponse {
 const loginUser = async (
   data: LoginData
 ): Promise<LoginResponse> => {
+      console.log("🟡 AXIOS SENDING:");
+  console.log("data:", data);
+  console.log("password length:", data.password.length);
+  console.log("password chars:", [...data.password]);
   const response = await API.post(
     "/auth/login",
     data

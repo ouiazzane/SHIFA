@@ -15,7 +15,6 @@ const PractitionerDetail = () => {
 
   const tab = new URLSearchParams(location.search).get("tab");
 
-  // ✅ Chargement praticien
   useEffect(() => {
     if (id) {
       getPractitionerById(id)
@@ -27,20 +26,16 @@ const PractitionerDetail = () => {
     }
   }, [id]);
 
-  // ✅ Chargement slots (FIX IMPORTANT ICI)
   useEffect(() => {
     if (id && tab === "slots") {
-
       const today = new Date().toISOString().split("T")[0];
 
-      // 🔥 FIX : backend utilise "practitionerId"
       getSlots(id, today)
         .then((res) => {
-          console.log("SLOTS DATA:", res.data); // debug important
           setSlots(res.data);
         })
         .catch((err) => {
-          console.log("Slots error:", err.response?.data || err.message);
+          console.log(err.response?.data || err.message);
           alert("Erreur slots");
         });
     }
@@ -48,22 +43,22 @@ const PractitionerDetail = () => {
 
   if (!p)
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-white to-pink-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-indigo-500 border-t-transparent"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-cyan-500 border-t-transparent"></div>
           <p className="mt-4 text-gray-600">Chargement...</p>
         </div>
       </div>
     );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-8">
+    <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-white to-pink-50 py-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Retour */}
         <button
-          onClick={() => navigate("/")}
-          className="mb-6 inline-flex items-center gap-2 text-gray-600 hover:text-indigo-600 transition-colors group"
+          onClick={() => navigate("/praticiens")}
+          className="mb-6 inline-flex items-center gap-2 text-gray-600 hover:text-cyan-600 transition group"
         >
           <svg className="w-5 h-5 group-hover:-translate-x-1 transition-transform"
             fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -74,9 +69,17 @@ const PractitionerDetail = () => {
         </button>
 
         {/* Carte */}
-        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
+        <div className="
+          bg-white/80
+          backdrop-blur-xl
+          border border-white/60
+          rounded-3xl
+          shadow-2xl
+          overflow-hidden
+        ">
 
-          <div className="h-32 bg-gradient-to-r from-indigo-500 to-purple-600"></div>
+          {/* HEADER TOP */}
+          <div className="h-32 bg-gradient-to-r from-cyan-500 to-pink-500"></div>
 
           <div className="relative px-6">
             <div className="absolute -top-16 left-6">
@@ -97,11 +100,11 @@ const PractitionerDetail = () => {
 
                 <div className="flex flex-wrap gap-3 mb-4">
 
-                  <span className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm">
+                  <span className="px-3 py-1 bg-cyan-100 text-cyan-700 rounded-full text-sm">
                     {p.specialite}
                   </span>
 
-                  <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">
+                  <span className="px-3 py-1 bg-pink-100 text-pink-600 rounded-full text-sm">
                     {p.anneesExperience} ans d'expérience
                   </span>
 
@@ -110,7 +113,9 @@ const PractitionerDetail = () => {
 
               <div className="bg-gray-100 rounded-xl px-4 py-2 text-center">
                 <p className="text-xs text-gray-500">N° Ordre</p>
-                <p className="text-lg font-mono font-bold">{p.numeroOrdre}</p>
+                <p className="text-lg font-mono font-bold text-cyan-600">
+                  {p.numeroOrdre}
+                </p>
               </div>
 
             </div>
@@ -122,9 +127,9 @@ const PractitionerDetail = () => {
 
                 <button
                   onClick={() => navigate(`/practitioners/${p._id}`)}
-                  className={`pb-3 ${
+                  className={`pb-3 transition ${
                     tab !== "slots"
-                      ? "text-indigo-600 border-b-2 border-indigo-600"
+                      ? "text-cyan-600 border-b-2 border-cyan-600 font-semibold"
                       : "text-gray-500"
                   }`}
                 >
@@ -135,9 +140,9 @@ const PractitionerDetail = () => {
                   onClick={() =>
                     navigate(`/practitioners/${p._id}?tab=slots`)
                   }
-                  className={`pb-3 ${
+                  className={`pb-3 transition ${
                     tab === "slots"
-                      ? "text-indigo-600 border-b-2 border-indigo-600"
+                      ? "text-cyan-600 border-b-2 border-cyan-600 font-semibold"
                       : "text-gray-500"
                   }`}
                 >
@@ -151,14 +156,14 @@ const PractitionerDetail = () => {
             {tab === "slots" && (
               <div className="mt-6">
 
-                <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-2xl p-6">
+                <div className="bg-gradient-to-r from-cyan-50 to-pink-50 rounded-2xl p-6">
 
-                  <h3 className="text-xl font-bold mb-5">
+                  <h3 className="text-xl font-bold mb-5 text-gray-800">
                     📅 Disponibilités
                   </h3>
 
                   {slots.length === 0 ? (
-                    <div className="bg-white p-8 text-center rounded-xl">
+                    <div className="bg-white p-8 text-center rounded-xl text-gray-500">
                       Aucun créneau disponible
                     </div>
                   ) : (
@@ -166,12 +171,15 @@ const PractitionerDetail = () => {
 
                       {slots.map((s) => (
 
-                        <div key={s._id} className="bg-white p-4 rounded-xl border-l-4 border-indigo-500">
+                        <div
+                          key={s._id}
+                          className="bg-white p-4 rounded-xl border-l-4 border-cyan-500"
+                        >
 
                           <div className="flex justify-between items-center">
 
                             <div>
-                              <p className="font-semibold">
+                              <p className="font-semibold text-gray-800">
                                 {s.heureDebut} → {s.heureFin}
                               </p>
 
@@ -180,11 +188,13 @@ const PractitionerDetail = () => {
                               </p>
                             </div>
 
-                            <span className={`px-3 py-1 rounded-full text-xs ${
-                              s.statut === "libre"
-                                ? "bg-green-100 text-green-700"
-                                : "bg-red-100 text-red-700"
-                            }`}>
+                            <span
+                              className={`px-3 py-1 rounded-full text-xs font-medium ${
+                                s.statut === "libre"
+                                  ? "bg-cyan-100 text-cyan-700"
+                                  : "bg-pink-100 text-pink-600"
+                              }`}
+                            >
                               {s.statut}
                             </span>
 

@@ -27,10 +27,10 @@ const PersonneSchema = new mongoose.Schema({
   });
 
   // Hash du mot de passe avant sauvegarde
-  const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
   PersonneSchema.pre('save', async function() {
-    if (!this.isModified('password')) return;
-    this.password = await bcrypt.hash(this.password, 10);
-  });
+  if (!this.isModified('password')) return;
+  this.password = await bcrypt.hash(this.password, 10);
+});
 
 module.exports = mongoose.model("Personne", PersonneSchema);

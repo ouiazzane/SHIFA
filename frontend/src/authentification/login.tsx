@@ -75,7 +75,11 @@ export default function LoginPage() {
     e: React.FormEvent
   ) => {
     e.preventDefault();
-
+console.log("🔵 FRONTEND LOGIN DATA:");
+console.log("email:", formData.email);
+console.log("password raw:", formData.password);
+console.log("password length:", formData.password.length);
+console.log("password chars:", [...formData.password]);
     try {
       setLoading(true);
       setError("");

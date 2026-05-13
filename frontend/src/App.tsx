@@ -14,7 +14,8 @@ import LoginPage from './authentification/login'
 import HomePage from "./pages/HomePage";
 import Register from './authentification/register';
 import  AdminDashboard from './components/admin/AdminInterface'
-
+import HomePagePatient from "./components/patient/accueil";
+import PatientLayout from "./components/patient/headerpatient";
 import API from './api/axios'
 
 import type { Disponibilite } from './types/models'
@@ -87,13 +88,16 @@ function App() {
           path="/"
           element={<HomePage />}
         />
+        <Route
+  path="/accueilpatient" 
+  element={<HomePagePatient />}
+/>
        {/* ✅ Login */}
 <Route
   path="/login"
   element={<LoginPage />}
 />
-        {/* ✅ Liste praticiens */}
-        <Route path="/praticiens" element={<PractitionerList />} />
+        
 
         {/* ✅ Détail praticien */}
         <Route
@@ -116,11 +120,7 @@ function App() {
     element={<BookingStepper />}
   />
 
-  {/* ✅ Mes rendez-vous */}
-  <Route
-    path="/my-appointments"
-    element={<MyAppointments />}
-  />
+ 
 
   {/* ✅ Modifier rendez-vous */}
   <Route
@@ -130,6 +130,16 @@ function App() {
   <Route path="/admin/rendez-vous" element={<AdminRendezVous />} />
   <Route path="/register" element={<Register />} />
   <Route path="/admin/admininterface" element={< AdminDashboard/>} />
+
+   {/* ALL PATIENT PAGES INSIDE SAME HEADER */}
+        <Route element={<PatientLayout />}>
+{/* ✅ Liste praticiens */}
+        <Route path="/praticiens" element={<PractitionerList />} />
+ {/* ✅ Mes rendez-vous */}
+  <Route
+    path="/my-appointments"
+    element={<MyAppointments />}
+  />        </Route>
       </Routes>
     </BrowserRouter>
   )

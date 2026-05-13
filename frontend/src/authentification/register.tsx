@@ -97,7 +97,7 @@ const Register: React.FC = () => {
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
         
-        navigate('/patient/dashboard');
+        navigate('/accueilpatient');
       } else {
         setError(data.error || 'Une erreur est survenue lors de l\'inscription');
       }

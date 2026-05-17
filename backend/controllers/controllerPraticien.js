@@ -7,6 +7,36 @@ const Disponibilite = require('../models/Disponibilite');
 // ============================================================
 
 /**
+ * GET /api/practitioners
+ * consulterPraticiens() — Retourne la liste publique des praticiens
+ */
+exports.consulterPraticiens = async (req, res) => {
+  try {
+    const praticiens = await Personne.find({ role: 'praticien' }).select('-password');
+    res.json(praticiens);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+/**
+ * GET /api/practitioners/:id
+ * consulterProfilPraticien() — Retourne le profil public d'un praticien avec ses disponibilités
+ */
+exports.consulterProfilPraticien = async (req, res) => {
+  try {
+    const praticien = await Personne.findOne({ _id: req.params.id, role: 'praticien' }).select('-password');
+    if (!praticien) return res.status(404).json({ error: 'Praticien non trouvé' });
+    
+    // Populate slots/disponibilités
+    const slots = await Disponibilite.find({ praticien: praticien._id });
+    res.json({ ...praticien.toObject(), disponibilites: slots });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+/**
  * GET /api/praticien/planning?date=YYYY-MM-DD
  * consulterPlanning(praticienId) — PRAT-01
  * Retourne les RDV du praticien connecté, filtrable par date

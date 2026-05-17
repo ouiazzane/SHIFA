@@ -16,15 +16,19 @@ app.use(cors());
 app.use(express.json());
 
 // 📦 Routes
+
 const slotRoutes = require("./routes/slotRoutes");
 const practitionerRoutes = require("./routes/practitionerRoutes");
 const rendezVousRoutes = require("./routes/rendezVousRoutes");
 const authRoutes = require("./routes/authRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+
 
 app.use("/api/practitioners", practitionerRoutes);
 app.use("/api/slots", slotRoutes);
 app.use("/api/rendezvous", rendezVousRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
 
 // 🧪 Home
 app.get("/", (req, res) => {

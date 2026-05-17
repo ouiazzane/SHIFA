@@ -23,7 +23,11 @@ const PersonneSchema = new mongoose.Schema({
   numeroOrdre: String, // Numéro d'ordre professionnel
   bio: String,
   photo: String, // URL ou base64
-  anneesExperience: Number
+  anneesExperience: Number,
+  actif: {
+    type: Boolean,
+    default: true
+  }
   });
 
   // Hash du mot de passe avant sauvegarde

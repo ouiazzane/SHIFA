@@ -7,6 +7,7 @@ const authMiddleware = require('../middlewares/authMiddleware');
 // Toutes les routes protégées par le middleware admin
 router.use(authMiddleware('admin'));
 
+
 // Gestion des utilisateurs (praticien et patient)
 router.post('/users', adminController.createUser);
 router.put('/users/:id', adminController.updateUser);
@@ -24,6 +25,14 @@ router.get('/stats/praticiens', adminController.getStatsPraticiens);
 // Horaires cabinet
 router.get('/horaires', horairesCabinetController.getHoraires);
 router.post('/horaires', horairesCabinetController.saveHoraires);
+
+
+// Enregistrer un rapport/statistique
+router.post('/rapport', adminController.saveRapport);
+// Stats globales RDV et taux d'occupation
+router.get('/stats', adminController.getStats);
+// Stats par praticien
+router.get('/stats/praticiens', adminController.getStatsPraticiens);
 
 // Créer un praticien
 router.post('/praticiens', adminController.createPraticien);

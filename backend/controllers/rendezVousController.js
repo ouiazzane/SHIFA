@@ -76,6 +76,7 @@ const consulterRendezVous = async (req, res) => {
   try {
     const appointment = await RendezVous.findById(req.params.id)
       .populate('praticienId', 'nom prenom specialite')
+      .populate('patientId', 'nom prenom telephone adresse')
       .populate('slotId');
 
     if (!appointment) {

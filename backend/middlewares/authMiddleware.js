@@ -25,10 +25,18 @@ const authMiddleware = (roleRequis) => {
       req.user = decoded;
 
       // 3. Vérification optionnelle du rôle (si spécifié pour la route)
-      if (roleRequis && req.user.role !== roleRequis) {
-        return res.status(403).json({ 
-          error: `Accès interdit. Cette action nécessite le rôle : ${roleRequis}` 
-        });
+      if (roleRequis) {
+        if (Array.isArray(roleRequis)) {
+          if (!roleRequis.includes(req.user.role)) {
+            return res.status(403).json({ 
+              error: `Accès interdit. Cette action nécessite l'un des rôles : ${roleRequis.join(', ')}` 
+            });
+          }
+        } else if (req.user.role !== roleRequis) {
+          return res.status(403).json({ 
+            error: `Accès interdit. Cette action nécessite le rôle : ${roleRequis}` 
+          });
+        }
       }
 
       next();

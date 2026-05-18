@@ -6,6 +6,8 @@ const Disponibilite = require('./models/Disponibilite');
 const Notification = require('./models/Notification');
 const Rapport = require('./models/Rapport');
 
+const bcrypt = require('bcryptjs');
+
 const run = async () => {
   await mongoose.connect(process.env.MONGO_URI);
 
@@ -16,23 +18,26 @@ const run = async () => {
   await Notification.deleteMany({});
   await Rapport.deleteMany({});
 
+  // Hash du mot de passe pour les comptes de test
+  const hashedPassword = await bcrypt.hash('azerty', 10);
+
   // Praticiens
   const praticiens = await Personne.insertMany([
     {
-      nom: 'Dupont', prenom: 'Jean', telephone: '0601020304', email: 'jean.dupont@cabinet.fr', password: 'azerty', role: 'praticien', specialite: 'Pédiatre', numeroOrdre: '123456', bio: 'Pédiatre expérimenté.', photo: 'https://randomuser.me/api/portraits/men/1.jpg', anneesExperience: 15
+      nom: 'Dupont', prenom: 'Jean', telephone: '0601020304', email: 'jean.dupont@cabinet.fr', password: hashedPassword, role: 'praticien', specialite: 'Pédiatre', numeroOrdre: '123456', bio: 'Pédiatre expérimenté.', photo: 'https://randomuser.me/api/portraits/men/1.jpg', anneesExperience: 15
     },
     {
-      nom: 'Martin', prenom: 'Claire', telephone: '0602030405', email: 'claire.martin@cabinet.fr', password: 'azerty', role: 'praticien', specialite: 'Généraliste', numeroOrdre: '654321', bio: 'Médecin généraliste.', photo: 'https://randomuser.me/api/portraits/women/2.jpg', anneesExperience: 10
+      nom: 'Martin', prenom: 'Claire', telephone: '0602030405', email: 'claire.martin@cabinet.fr', password: hashedPassword, role: 'praticien', specialite: 'Généraliste', numeroOrdre: '654321', bio: 'Médecin généraliste.', photo: 'https://randomuser.me/api/portraits/women/2.jpg', anneesExperience: 10
     }
   ]);
 
   // Patients
   const patients = await Personne.insertMany([
     {
-      nom: 'Durand', prenom: 'Paul', telephone: '0611223344', email: 'paul.durand@mail.fr', password: 'azerty', role: 'patient', adresse: '1 rue de Paris'
+      nom: 'Durand', prenom: 'Paul', telephone: '0611223344', email: 'paul.durand@mail.fr', password: hashedPassword, role: 'patient', adresse: '1 rue de Paris'
     },
     {
-      nom: 'Lefevre', prenom: 'Sophie', telephone: '0622334455', email: 'sophie.lefevre@mail.fr', password: 'azerty', role: 'patient', adresse: '2 avenue de Lyon'
+      nom: 'Lefevre', prenom: 'Sophie', telephone: '0622334455', email: 'sophie.lefevre@mail.fr', password: hashedPassword, role: 'patient', adresse: '2 avenue de Lyon'
     }
   ]);
 

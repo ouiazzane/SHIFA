@@ -3,7 +3,7 @@
  * Service API — Sprint 2
  * Utilise axios (API) au lieu de fetch()
  */
-import type { Disponibilite } from '../types/models'
+import type { Disponibilite } from '../types'
 import API from '../api/axios'  // ← importe ton fichier axios
 
 const getToken = (): string => localStorage.getItem('token') ?? ''

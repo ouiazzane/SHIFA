@@ -13,12 +13,12 @@ import AdminRendezVous from './components/admin/AdminRendezVous'
 import LoginPage from './authentification/login'
 import HomePage from "./pages/HomePage";
 import Register from './authentification/register';
-import  AdminDashboard from './components/admin/AdminInterface'
+import  AdminDashboard from './components/admin/AdminDashboard'
 import HomePagePatient from "./components/patient/accueil";
 import PatientLayout from "./components/patient/headerpatient";
 import API from './api/axios'
 
-import type { Disponibilite } from './types/models'
+import type { Disponibilite } from './types'
 
 interface Practitioner {
   _id: string

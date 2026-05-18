@@ -8,7 +8,7 @@ import React, { useState } from 'react'
 import CalendarPicker from './CalendarPicker'
 import SlotList from './SlotList'
 import { useSlots, useAvailableDays } from '../../hooks/useSlots'
-import type { Disponibilite } from '../../types/models'
+import type { Disponibilite } from '../../types'
 
 interface CalendarPageProps {
   practitionerId: string

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Disponibilite } from "../types/models";
+import type { Disponibilite } from "../types";
 
 interface RDVState {
   practitionerId: string | null;

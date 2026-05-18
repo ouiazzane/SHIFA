@@ -5,7 +5,7 @@
  */
 
 import React from 'react'
-import type { Disponibilite, StatutDisponibilite } from '../../types/models'
+import type { Disponibilite, StatutDisponibilite } from '../../types'
 
 // ── Config statuts ──
 const STATUT_CONFIG: Record<StatutDisponibilite, {

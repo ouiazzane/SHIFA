@@ -28,6 +28,10 @@ const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const praticienRoutes = require("./routes/praticienRoutes");
 const patientRoutes = require("./routes/patientRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
+
+// 🔔 Cron job rappels 24h (NOTIF-02 & NOTIF-03)
+require("./jobs/rappelJob");
 
 app.use("/api/practitioners", praticienRoutes); // Routes publiques
 app.use("/api/slots", slotRoutes);
@@ -36,6 +40,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/praticien", praticienRoutes); // Routes privées
 app.use("/api/patients", patientRoutes);
+app.use("/api/notifications", notificationRoutes); // NOTIF-04
 
 // 🧪 Home
 app.get("/", (req, res) => {

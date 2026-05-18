@@ -1,3 +1,52 @@
+// POST /api/admin/users — créer praticien ou patient
+exports.createUser = async (req, res) => {
+  try {
+    const { nom, prenom, email, password, telephone, specialite, numeroOrdre, bio, anneesExperience, adresse, role } = req.body;
+    if (!role || !['praticien', 'patient'].includes(role)) {
+      return res.status(400).json({ error: 'Rôle invalide (praticien ou patient requis)' });
+    }
+    const userData = { nom, prenom, email, password, telephone, role };
+    if (role === 'praticien') {
+      Object.assign(userData, { specialite, numeroOrdre, bio, anneesExperience });
+    } else if (role === 'patient') {
+      Object.assign(userData, { adresse });
+    }
+    const user = new Personne(userData);
+    await user.save();
+    res.status(201).json({ message: 'Utilisateur créé', user });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
+// PUT /api/admin/users/:id — modifier utilisateur
+exports.updateUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updates = req.body;
+    // Ne pas permettre de changer le rôle en admin
+    if (updates.role && !['praticien', 'patient'].includes(updates.role)) {
+      return res.status(400).json({ error: 'Rôle invalide (praticien ou patient requis)' });
+    }
+    const user = await Personne.findByIdAndUpdate(id, updates, { new: true });
+    if (!user) return res.status(404).json({ error: 'Utilisateur non trouvé' });
+    res.json({ message: 'Utilisateur modifié', user });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
+// DELETE /api/admin/users/:id — supprimer utilisateur
+exports.deleteUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await Personne.findByIdAndDelete(id);
+    if (!user) return res.status(404).json({ error: 'Utilisateur non trouvé' });
+    res.json({ message: 'Utilisateur supprimé', user });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
 const Rapport = require('../models/Rapport');
 
 // POST /api/admin/rapport : enregistrer un rapport/statistique

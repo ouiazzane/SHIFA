@@ -1,47 +1,43 @@
 const jwt = require('jsonwebtoken');
 
-/**
- * Middleware pour sécuriser les routes via JWT
- * @param {string} roleRequis - Facultatif : 'patient' ou 'praticien'
- */
 const authMiddleware = (roleRequis) => {
   return (req, res, next) => {
-    // 1. Récupérer le token du header Authorization
-    // Format attendu : "Bearer <votre_token>"
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
+    const authHeader = req.headers.authorization;
 
-    if (!token) {
-      return res.status(401).json({ 
-        error: 'Accès refusé. Vous devez être connecté pour accéder à cette ressource.' 
-      });
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({ error: "Token manquant" });
     }
 
-    try {
-      // 2. Vérifier la validité du token
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret');
-      
-      // On attache les infos de l'utilisateur à la requête (id, role)
-      req.user = decoded;
+    const token = authHeader.split(" ")[1];
 
-      // 3. Vérification optionnelle du rôle (si spécifié pour la route)
+    try {
+      const decoded = jwt.verify(
+        token,
+        process.env.JWT_SECRET || "fallback_secret"
+      );
+
+      // 🔥 IMPORTANT
+      req.user = {
+        id: decoded.id,
+        role: decoded.role,
+      };
+
+      console.log("✅ USER AUTH:", req.user);
+
       if (roleRequis) {
-        if (Array.isArray(roleRequis)) {
-          if (!roleRequis.includes(req.user.role)) {
-            return res.status(403).json({ 
-              error: `Accès interdit. Cette action nécessite l'un des rôles : ${roleRequis.join(', ')}` 
-            });
-          }
-        } else if (req.user.role !== roleRequis) {
-          return res.status(403).json({ 
-            error: `Accès interdit. Cette action nécessite le rôle : ${roleRequis}` 
-          });
+        const roles = Array.isArray(roleRequis)
+          ? roleRequis
+          : [roleRequis];
+
+        if (!roles.includes(req.user.role)) {
+          return res.status(403).json({ error: "Role not allowed" });
         }
       }
 
       next();
     } catch (err) {
-      return res.status(401).json({ error: 'Session invalide ou expirée. Veuillez vous reconnecter.' });
+      console.log("❌ JWT ERROR:", err.message);
+      return res.status(401).json({ error: "Token invalide" });
     }
   };
 };

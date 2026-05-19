@@ -17,6 +17,11 @@ export async function fetchSlots(
   practitionerId: string,
   date: string
 ): Promise<Disponibilite[]> {
+  if (!practitionerId || !date) {
+    console.warn("❌ Missing params slots");
+    return [];
+  }
+
   const res = await API.get('/slots', {
     params: { practitionerId, date },
     headers: { Authorization: `Bearer ${getToken()}` },

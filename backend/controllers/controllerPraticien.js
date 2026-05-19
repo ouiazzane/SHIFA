@@ -43,7 +43,12 @@ exports.consulterProfilPraticien = async (req, res) => {
  */
 exports.consulterPlanning = async (req, res) => {
   try {
-    const praticienId = req.user.id;
+    const praticienId = req.user?.id;
+
+    if (!praticienId) {
+      return res.status(401).json({ error: "No user id" });
+    }
+
     const { date } = req.query;
 
     // Construire le filtre
@@ -77,6 +82,10 @@ exports.consulterPlanning = async (req, res) => {
  */
 exports.consulterStats = async (req, res) => {
   try {
+    if (!req.user?.id) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
     const praticienId = req.user.id;
 
     // Aujourd'hui

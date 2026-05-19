@@ -94,13 +94,13 @@ console.log("password chars:", [...formData.password]);
 
       switch (data.user.role) {
         case "admin":
-          navigate("/admin");
+          navigate("/admin/admininterface");
           break;
         case "praticien":
-          navigate("/praticien");
+          navigate("/praticien/dashboard");
           break;
         case "patient":
-          navigate("/patient");
+          navigate("/accueilpatient");
           break;
         case "parent":
           navigate("/parent");

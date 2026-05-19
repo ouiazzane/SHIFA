@@ -8,8 +8,8 @@ const creerRendezVous = async (req, res) => {
   try {
     const { praticienId, slotId, motif } = req.body;
 
-    // ⚠️ TEMPORAIRE (pas encore d'auth)
-    const patientId = null;
+   
+    const patientId = req.user.id;
 
     // 1. Vérifier si le slot est libre
     const slot = await Disponibilite.findById(slotId);

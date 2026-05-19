@@ -1,108 +1,162 @@
-const Disponibilite = require('../models/Disponibilite');
+const Disponibilite = require("../models/Disponibilite");
 
-// GET /api/slots?practitionerId=&date=
+// ================================
+// GET SLOTS
+// ================================
 exports.getSlots = async (req, res) => {
   try {
     const { practitionerId, date } = req.query;
 
-    console.log("DEBUG:", practitionerId, date);
+    console.log("📥 GET SLOTS:", req.query);
 
-    if (!practitionerId || !date) {
-      return res.status(400).json({ error: 'practitionerId et date requis' });
+    if (!practitionerId) {
+      return res.status(400).json({
+        error: "practitionerId requis",
+      });
     }
 
-    const slots = await Disponibilite.find({
-      praticien: practitionerId
+    const filter = {
+      praticien: practitionerId,
+    };
+
+    if (date) {
+      const d = new Date(date);
+
+      if (isNaN(d.getTime())) {
+        return res.status(400).json({ error: "Date invalide" });
+      }
+
+      const start = new Date(d);
+      start.setHours(0, 0, 0, 0);
+
+      const end = new Date(d);
+      end.setHours(23, 59, 59, 999);
+
+      filter.date = { $gte: start, $lte: end };
+    }
+console.log("FILTER:", filter);
+    const slots = await Disponibilite.find(filter).sort({
+      date: 1,
+      heureDebut: 1,
     });
 
-    console.log("ALL SLOTS:", slots);
+    console.log("📦 SLOTS:", slots);
 
     res.json(slots);
-
   } catch (err) {
+    console.error("❌ getSlots:", err);
     res.status(500).json({ error: err.message });
   }
 };
 
-// POST /api/slots — Créer une nouvelle disponibilité
+// ================================
+// CREATE SLOT
+// ================================
 exports.createSlot = async (req, res) => {
   try {
+    console.log("📥 BODY:", req.body);
+    console.log("👤 USER:", req.user);
+
     const { date, heureDebut, heureFin } = req.body;
 
-    // Validation des champs obligatoires
     if (!date || !heureDebut || !heureFin) {
-      return res.status(400).json({ error: 'date, heureDebut et heureFin sont requis' });
+      return res.status(400).json({
+        error: "date, heureDebut, heureFin requis",
+      });
     }
 
-    // Vérification de chevauchement avec les créneaux existants du même praticien
-    const chevauchement = await Disponibilite.findOne({
-      praticien: req.user.id,
-      date: new Date(date),
+    const praticienId = req.user?.id;
+
+    if (!praticienId) {
+      return res.status(401).json({
+        error: "Token invalide",
+      });
+    }
+
+    const startDate = new Date(date);
+
+    // check overlap
+    const conflict = await Disponibilite.findOne({
+      praticien: praticienId,
+      date: startDate,
       $or: [
-        { heureDebut: { $lt: heureFin }, heureFin: { $gt: heureDebut } }
-      ]
+        {
+          heureDebut: { $lt: heureFin },
+          heureFin: { $gt: heureDebut },
+        },
+      ],
     });
 
-    if (chevauchement) {
+    console.log("⚠️ CONFLICT:", conflict);
+
+    if (conflict) {
       return res.status(409).json({
-        error: 'Ce créneau chevauche une disponibilité existante',
-        conflit: chevauchement
+        error: "Créneau déjà existant",
       });
     }
 
     const slot = await Disponibilite.create({
-      date: new Date(date),
+      praticien: praticienId,
+      date: startDate,
       heureDebut,
       heureFin,
-      praticien: req.user.id,
-      statut: 'libre'
+      statut: "libre",
     });
+
+    console.log("✅ CREATED:", slot);
 
     res.status(201).json(slot);
   } catch (err) {
+    console.error("❌ createSlot:", err);
     res.status(500).json({ error: err.message });
   }
 };
 
-// PUT /api/slots/:id — Modifier le statut d'une disponibilité (ex: bloquer)
+// ================================
+// UPDATE SLOT
+// ================================
 exports.updateSlotStatus = async (req, res) => {
   try {
     const { statut } = req.body;
 
-    if (!statut || !['libre', 'réservé', 'bloqué'].includes(statut)) {
-      return res.status(400).json({ error: "statut invalide. Valeurs acceptées : 'libre', 'réservé', 'bloqué'" });
-    }
+    const praticienId = req.user?.id;
 
     const slot = await Disponibilite.findOneAndUpdate(
-      { _id: req.params.id, praticien: req.user.id },
+      { _id: req.params.id, praticien: praticienId },
       { statut },
       { new: true }
     );
 
     if (!slot) {
-      return res.status(404).json({ error: 'Créneau non trouvé ou accès refusé' });
+      return res.status(404).json({ error: "Slot introuvable" });
     }
 
     res.json(slot);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: err.message });
   }
 };
 
-// DELETE /api/slots/:id — Supprimer une disponibilité
+// ================================
+// DELETE SLOT
+// ================================
 exports.deleteSlot = async (req, res) => {
   try {
+    const praticienId = req.user?.id;
+
     const slot = await Disponibilite.findOneAndDelete({
       _id: req.params.id,
-      praticien: req.user.id
+      praticien: praticienId,
     });
 
     if (!slot) {
-      return res.status(404).json({ error: 'Créneau non trouvé ou accès refusé' });
+      return res.status(404).json({ error: "Slot introuvable" });
     }
 
-    res.json({ message: 'Créneau supprimé avec succès', slot });
+    res.json({ message: "Supprimé", slot });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: err.message });
   }
 };

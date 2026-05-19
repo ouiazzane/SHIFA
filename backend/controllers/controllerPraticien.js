@@ -2,141 +2,168 @@ const Personne = require('../models/Personne');
 const RendezVous = require('../models/RendezVous');
 const Disponibilite = require('../models/Disponibilite');
 
-// ============================================================
-// ControllerPraticien — conforme au diagramme UML
-// ============================================================
 
-/**
- * GET /api/practitioners
- * consulterPraticiens() — Retourne la liste publique des praticiens
- */
+// =====================
+// LISTE PRATICIENS
+// =====================
 exports.consulterPraticiens = async (req, res) => {
   try {
-    const praticiens = await Personne.find({ role: 'praticien' }).select('-password');
-    res.json(praticiens);
+    const data = await Personne.find({
+      role: 'praticien',
+      actif: true
+    }).select('-password');
+
+    res.json(data);
   } catch (err) {
+    console.log("ERROR LISTE:", err);
     res.status(500).json({ error: err.message });
   }
 };
 
-/**
- * GET /api/practitioners/:id
- * consulterProfilPraticien() — Retourne le profil public d'un praticien avec ses disponibilités
- */
+
+// =====================
+// PROFIL PRATICIEN
+// =====================
 exports.consulterProfilPraticien = async (req, res) => {
   try {
-    const praticien = await Personne.findOne({ _id: req.params.id, role: 'praticien' }).select('-password');
-    if (!praticien) return res.status(404).json({ error: 'Praticien non trouvé' });
-    
-    // Populate slots/disponibilités
-    const slots = await Disponibilite.find({ praticien: praticien._id });
-    res.json({ ...praticien.toObject(), disponibilites: slots });
+    const praticien = await Personne.findOne({
+      _id: req.params.id,
+      role: 'praticien'
+    }).select('-password');
+
+    if (!praticien) {
+      return res.status(404).json({ error: 'Praticien introuvable' });
+    }
+
+    const disponibilites = await Disponibilite.find({
+      praticien: praticien._id
+    });
+
+    res.json({
+      ...praticien.toObject(),
+      disponibilites
+    });
+
   } catch (err) {
+    console.log("ERROR PROFIL:", err);
     res.status(500).json({ error: err.message });
   }
 };
 
-/**
- * GET /api/praticien/planning?date=YYYY-MM-DD
- * consulterPlanning(praticienId) — PRAT-01
- * Retourne les RDV du praticien connecté, filtrable par date
- */
+
+// =====================
+// PLANNING PRATICIEN
+// =====================
 exports.consulterPlanning = async (req, res) => {
   try {
-    const praticienId = req.user?.id;
+    console.log("REQ USER:", req.user);
+
+    const praticienId = req.user?.id || req.user?._id;
 
     if (!praticienId) {
-      return res.status(401).json({ error: "No user id" });
+      console.log("❌ NO PRATICIEN ID");
+      return res.status(401).json({ error: "Non authentifié" });
     }
 
     const { date } = req.query;
 
-    // Construire le filtre
     const filtre = { praticienId };
 
-    if (date) {
-      // Filtrer par jour : du début à la fin de la journée
-      const dateDebut = new Date(date);
-      dateDebut.setHours(0, 0, 0, 0);
-      const dateFin = new Date(date);
-      dateFin.setHours(23, 59, 59, 999);
-      filtre.date = { $gte: dateDebut, $lte: dateFin };
+    if (date && date.trim() !== "") {
+      const d = new Date(date);
+
+      if (isNaN(d.getTime())) {
+        return res.status(400).json({ error: "Date invalide" });
+      }
+
+      const debut = new Date(d);
+      debut.setHours(0, 0, 0, 0);
+
+      const fin = new Date(d);
+      fin.setHours(23, 59, 59, 999);
+
+      filtre.date = { $gte: debut, $lte: fin };
     }
 
-    const rendezVous = await RendezVous.find(filtre)
+    console.log("📅 FILTRE PLANNING:", filtre);
+
+    const rdv = await RendezVous.find(filtre)
+    
       .populate('patientId', 'nom prenom telephone')
       .populate('slotId')
       .sort({ date: 1, heure: 1 });
 
-    res.json(rendezVous);
+    res.json(rdv);
+    console.log("RDV:", rdv);
+
   } catch (err) {
-    console.error(err);
+    console.log("ERROR PLANNING:", err);
     res.status(500).json({ error: err.message });
   }
 };
 
-/**
- * GET /api/praticien/stats
- * consulterStats() — PRAT-05
- * Retourne les statistiques du praticien connecté
- */
+
+// =====================
+// STATS PRATICIEN
+// =====================
 exports.consulterStats = async (req, res) => {
   try {
-    if (!req.user?.id) {
-      return res.status(401).json({ error: "Unauthorized" });
+    const praticienId = req.user?.id || req.user?._id;
+
+    console.log("📊 STATS PRATICIEN:", praticienId);
+
+    if (!praticienId) {
+      return res.status(401).json({ error: "Non authentifié" });
     }
 
-    const praticienId = req.user.id;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-    // Aujourd'hui
-    const aujourdHui = new Date();
-    aujourdHui.setHours(0, 0, 0, 0);
-    const finJour = new Date();
-    finJour.setHours(23, 59, 59, 999);
+    const endToday = new Date();
+    endToday.setHours(23, 59, 59, 999);
 
-    // Début de la semaine (lundi)
-    const debutSemaine = new Date();
-    const jour = debutSemaine.getDay();
-    const diff = jour === 0 ? 6 : jour - 1; // Lundi = début
-    debutSemaine.setDate(debutSemaine.getDate() - diff);
-    debutSemaine.setHours(0, 0, 0, 0);
-    const finSemaine = new Date(debutSemaine);
-    finSemaine.setDate(finSemaine.getDate() + 6);
-    finSemaine.setHours(23, 59, 59, 999);
+    const day = today.getDay();
+    const diff = day === 0 ? 6 : day - 1;
 
-    // 1. Nb RDV aujourd'hui
+    const startWeek = new Date();
+    startWeek.setDate(startWeek.getDate() - diff);
+    startWeek.setHours(0, 0, 0, 0);
+
+    const endWeek = new Date(startWeek);
+    endWeek.setDate(endWeek.getDate() + 6);
+    endWeek.setHours(23, 59, 59, 999);
+
     const rdvAujourdHui = await RendezVous.countDocuments({
       praticienId,
-      date: { $gte: aujourdHui, $lte: finJour }
+      date: { $gte: today, $lte: endToday }
     });
 
-    // 2. Nb RDV cette semaine
     const rdvSemaine = await RendezVous.countDocuments({
       praticienId,
-      date: { $gte: debutSemaine, $lte: finSemaine }
+      date: { $gte: startWeek, $lte: endWeek }
     });
 
-    // 3. Total patients uniques
-    const patientsUniques = await RendezVous.distinct('patientId', { praticienId });
+    const patientsUniques = await RendezVous.distinct('patientId', {
+      praticienId
+    });
 
-    // 4. Taux d'occupation
-    const totalSlots = await Disponibilite.countDocuments({ praticien: praticienId });
+    const totalSlots = await Disponibilite.countDocuments({
+      praticien: praticienId
+    });
+
     const slotsReserves = await Disponibilite.countDocuments({
       praticien: praticienId,
       statut: 'réservé'
     });
-    const tauxOccupation = totalSlots > 0
+
+    const tauxOccupation = totalSlots
       ? Math.round((slotsReserves / totalSlots) * 100)
       : 0;
 
-    // 5. Liste des RDV du jour avec patient
     const rdvDuJour = await RendezVous.find({
       praticienId,
-      date: { $gte: aujourdHui, $lte: finJour }
-    })
-      .populate('patientId', 'nom prenom telephone')
-      .populate('slotId')
-      .sort({ heure: 1 });
+      date: { $gte: today, $lte: endToday }
+    }).populate('patientId', 'nom prenom telephone');
 
     res.json({
       rdvAujourdHui,
@@ -145,8 +172,9 @@ exports.consulterStats = async (req, res) => {
       tauxOccupation,
       rdvDuJour
     });
+
   } catch (err) {
-    console.error(err);
+    console.log("ERROR STATS:", err);
     res.status(500).json({ error: err.message });
   }
 };

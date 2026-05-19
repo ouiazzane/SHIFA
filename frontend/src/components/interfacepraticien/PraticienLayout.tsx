@@ -3,7 +3,34 @@ import { HeartPulse } from "lucide-react";
 
 function PraticienLayout() {
 
+  const handleLogout = () => {
+
+    // ✅ supprimer token + infos user
+
+    localStorage.removeItem(
+      "token"
+    );
+
+    localStorage.removeItem(
+      "user"
+    );
+
+    localStorage.removeItem(
+      "userId"
+    );
+
+    localStorage.removeItem(
+      "role"
+    );
+
+    // ✅ redirection login
+
+    window.location.href =
+      "/login";
+  };
+
   return (
+
     <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-white to-blue-50">
 
       {/* ================= HEADER ================= */}
@@ -12,7 +39,7 @@ function PraticienLayout() {
 
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
 
-          {/* LOGO */}
+          {/* ================= LOGO ================= */}
 
           <div className="flex items-center gap-3">
 
@@ -23,6 +50,7 @@ function PraticienLayout() {
             </div>
 
             <div>
+
               <h1 className="text-gray-800 font-semibold text-lg">
                 Espace Praticien
               </h1>
@@ -30,11 +58,12 @@ function PraticienLayout() {
               <p className="text-xs text-gray-500">
                 Gestion médicale
               </p>
+
             </div>
 
           </div>
 
-          {/* NAV */}
+          {/* ================= NAVIGATION ================= */}
 
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
 
@@ -61,15 +90,10 @@ function PraticienLayout() {
 
           </nav>
 
-          {/* LOGOUT */}
+          {/* ================= LOGOUT ================= */}
 
           <button
-            onClick={() => {
-              localStorage.removeItem("token");
-              localStorage.removeItem("user");
-
-              window.location.href = "/login";
-            }}
+            onClick={handleLogout}
             className="bg-pink-500 hover:bg-pink-600 text-white px-5 py-2 rounded-full text-sm font-medium transition shadow-md"
           >
             Déconnexion

@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState }
+from "react";
 
-import { getStats } from "../../services/praticien.service";
+import { getStats }
+from "../../services/praticien.service";
 
-import StatsCard from "./StatsCard";
+import StatsCard
+from "./StatsCard";
 
 function Dashboard() {
 
@@ -10,26 +13,34 @@ function Dashboard() {
     useState<any>(null);
 
   useEffect(() => {
+
     fetchStats();
+
   }, []);
 
-  const fetchStats = async () => {
+  const fetchStats =
+    async () => {
 
-    try {
+      try {
 
-      const data = await getStats();
+        const data =
+          await getStats();
 
-      setStats(data);
+        setStats(data);
 
-    } catch (err) {
-      console.log(err);
-    }
-  };
+      } catch (err) {
+
+        console.log(err);
+      }
+    };
 
   if (!stats) {
+
     return (
-      <div className="text-center py-20 text-gray-500">
+      <div className="text-center py-20">
+
         Chargement...
+
       </div>
     );
   }
@@ -37,7 +48,7 @@ function Dashboard() {
   return (
     <div className="space-y-10">
 
-      {/* ================= STATS ================= */}
+      {/* STATS */}
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
 
@@ -53,7 +64,9 @@ function Dashboard() {
 
         <StatsCard
           title="Patients"
-          value={stats.totalPatientsUniques}
+          value={
+            stats.totalPatientsUniques
+          }
         />
 
         <StatsCard
@@ -63,23 +76,21 @@ function Dashboard() {
 
       </div>
 
-      {/* ================= TABLE ================= */}
+      {/* TABLE */}
 
-      <div className="bg-white rounded-3xl shadow-xl p-8 overflow-x-auto border border-gray-100">
+      <div className="bg-white rounded-3xl shadow-xl p-8">
 
-        <div className="flex items-center justify-between mb-8">
+        <h2 className="text-2xl font-bold mb-6">
 
-          <h2 className="text-2xl font-bold text-slate-800">
-            Rendez-vous du Jour
-          </h2>
+          Rendez-vous du Jour
 
-        </div>
+        </h2>
 
         <table className="w-full">
 
           <thead>
 
-            <tr className="border-b border-gray-200">
+            <tr>
 
               <th className="text-left py-4">
                 Patient
@@ -107,34 +118,42 @@ function Dashboard() {
 
           <tbody>
 
-            {stats.rdvDuJour.map(
+            {stats.rdvDuJour?.map(
               (rdv: any) => (
 
                 <tr
                   key={rdv._id}
-                  className="border-b hover:bg-slate-50 transition"
+                  className="border-b"
                 >
 
                   <td className="py-4">
+
                     {rdv.patientId?.nom}{" "}
                     {rdv.patientId?.prenom}
+
                   </td>
 
                   <td className="py-4">
+
                     {rdv.patientId?.telephone}
+
                   </td>
 
                   <td className="py-4">
+
                     {rdv.heure}
+
                   </td>
 
                   <td className="py-4">
+
                     {rdv.motif}
+
                   </td>
 
                   <td className="py-4">
 
-                    <span className="bg-green-100 text-green-700 px-4 py-1 rounded-full text-sm font-medium">
+                    <span className="bg-green-100 text-green-700 px-4 py-1 rounded-full text-sm">
 
                       {rdv.statut}
 
@@ -151,6 +170,7 @@ function Dashboard() {
         </table>
 
       </div>
+
     </div>
   );
 }

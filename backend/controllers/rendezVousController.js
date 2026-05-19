@@ -1,5 +1,7 @@
 const RendezVous = require('../models/RendezVous');
 const Disponibilite = require('../models/Disponibilite');
+const Personne = require('../models/Personne');
+const { envoyerEmailConfirmation } = require('../utils/emailService');
 
 // POST /api/rendezvous - créer RDV
 const creerRendezVous = async (req, res) => {
@@ -40,6 +42,21 @@ const creerRendezVous = async (req, res) => {
     });
 
     const savedAppointment = await newAppointment.save();
+
+    // NOTIF-01 : Email de confirmation au patient
+    try {
+      const patient = await Personne.findById(patientId);
+      const praticien = await Personne.findById(praticienId);
+      if (patient?.email) {
+        envoyerEmailConfirmation(
+          patient.email,
+          { date: savedAppointment.date, heure: savedAppointment.heure, praticien, motif },
+          patient._id
+        );
+      }
+    } catch (emailErr) {
+      console.error('Email confirmation non envoyé:', emailErr.message);
+    }
 
     res.status(201).json(savedAppointment);
 

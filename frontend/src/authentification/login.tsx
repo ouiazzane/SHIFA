@@ -97,7 +97,7 @@ console.log("password chars:", [...formData.password]);
           navigate("/admin");
           break;
         case "praticien":
-          navigate("/praticien");
+          navigate("/praticien/dashboard");
           break;
         case "patient":
           navigate("/patient");

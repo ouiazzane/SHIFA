@@ -18,6 +18,13 @@ import HomePagePatient from "./components/patient/accueil";
 import PatientLayout from "./components/patient/headerpatient";
 import API from './api/axios'
 
+import PraticienLayout from "./components/interfacepraticien/PraticienLayout";
+
+import Dashboard from "./components/interfacepraticien/Dashboard";
+
+import Disponibilites from "./components/interfacepraticien/Disponibilites";
+
+import RendezVous from "./components/interfacepraticien/RendezVous";
 import type { Disponibilite } from './types/models'
 
 interface Practitioner {
@@ -140,6 +147,31 @@ function App() {
     path="/my-appointments"
     element={<MyAppointments />}
   />        </Route>
+  {/* =========================
+    PRATICIEN INTERFACE
+========================= */}
+
+<Route element={<PraticienLayout />}>
+
+  {/* Dashboard */}
+  <Route
+    path="/praticien/dashboard"
+    element={<Dashboard />}
+  />
+
+  {/* Disponibilités */}
+  <Route
+    path="/praticien/disponibilites"
+    element={<Disponibilites />}
+  />
+
+  {/* Rendez-vous */}
+  <Route
+    path="/praticien/rendezvous"
+    element={<RendezVous />}
+  />
+
+</Route>
       </Routes>
     </BrowserRouter>
   )

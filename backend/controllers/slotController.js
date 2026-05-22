@@ -137,6 +137,72 @@ exports.updateSlotStatus = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+// ================================
+// UPDATE SLOT (DATE + HEURES)
+// ================================
+exports.updateSlot = async (req, res) => {
+  try {
+    const { date, heureDebut, heureFin } = req.body;
+
+    const praticienId = req.user?.id;
+
+    // 1. check slot exists + belongs to practitioner
+    const slot = await Disponibilite.findOne({
+      _id: req.params.id,
+      praticien: praticienId,
+    });
+
+    if (!slot) {
+      return res.status(404).json({
+        error: "Slot introuvable",
+      });
+    }
+
+    // ❌ منع تعديل slot إذا راه محجوز
+    if (slot.statut === "réservé") {
+      return res.status(400).json({
+        error: "Impossible de modifier un créneau réservé",
+      });
+    }
+
+    // 2. build new values (fallback old ones)
+    const newDate = date ? new Date(date) : slot.date;
+    const newHeureDebut = heureDebut || slot.heureDebut;
+    const newHeureFin = heureFin || slot.heureFin;
+
+    // 3. check overlap (important ⚠️)
+    const conflict = await Disponibilite.findOne({
+      praticien: praticienId,
+      _id: { $ne: slot._id }, // ignore current slot
+      date: newDate,
+      $or: [
+        {
+          heureDebut: { $lt: newHeureFin },
+          heureFin: { $gt: newHeureDebut },
+        },
+      ],
+    });
+
+    if (conflict) {
+      return res.status(409).json({
+        error: "Conflit avec un autre créneau",
+      });
+    }
+
+    // 4. update
+    slot.date = newDate;
+    slot.heureDebut = newHeureDebut;
+    slot.heureFin = newHeureFin;
+
+    const updated = await slot.save();
+
+    res.json(updated);
+
+  } catch (err) {
+    console.error("❌ updateSlot:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
 
 // ================================
 // DELETE SLOT

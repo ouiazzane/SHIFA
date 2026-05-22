@@ -53,63 +53,85 @@ function AddSlotModal({ closeModal, refresh }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-      <div className="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all">
 
-        <h2 className="text-2xl font-bold mb-6">
-          Ajouter une disponibilité
-        </h2>
+        <div className="bg-gradient-to-r from-sky-400 to-rose-400 p-5">
+          <div className="flex items-center gap-2">
+            <span className="text-2xl">📅</span>
+            <h2 className="text-xl font-bold text-white">
+              Ajouter une disponibilité
+            </h2>
+          </div>
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="p-6 space-y-5">
 
           {/* ERROR MESSAGE */}
           {error && (
-            <div className="bg-red-100 text-red-600 p-3 rounded-xl text-sm">
-              {error}
+            <div className="bg-rose-50 border border-rose-200 text-rose-700 p-3 rounded-xl text-sm flex items-start gap-2">
+              <span className="text-rose-500">⚠️</span>
+              <span className="flex-1">{error}</span>
             </div>
           )}
 
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            required
-            className="w-full border rounded-2xl px-4 py-3"
-          />
+          <div className="relative">
+            <label className="block text-sm font-medium text-slate-600 mb-1.5">
+              Date
+            </label>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              required
+              className="w-full border border-sky-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:border-transparent transition-all bg-white text-slate-700"
+            />
+          </div>
 
-          <input
-            type="time"
-            value={heureDebut}
-            onChange={(e) => setHeureDebut(e.target.value)}
-            required
-            className="w-full border rounded-2xl px-4 py-3"
-          />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1.5">
+                Heure début
+              </label>
+              <input
+                type="time"
+                value={heureDebut}
+                onChange={(e) => setHeureDebut(e.target.value)}
+                required
+                className="w-full border border-sky-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:border-transparent transition-all bg-white text-slate-700"
+              />
+            </div>
 
-          <input
-            type="time"
-            value={heureFin}
-            onChange={(e) => setHeureFin(e.target.value)}
-            required
-            className="w-full border rounded-2xl px-4 py-3"
-          />
+            <div>
+              <label className="block text-sm font-medium text-slate-600 mb-1.5">
+                Heure fin
+              </label>
+              <input
+                type="time"
+                value={heureFin}
+                onChange={(e) => setHeureFin(e.target.value)}
+                required
+                className="w-full border border-sky-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:border-transparent transition-all bg-white text-slate-700"
+              />
+            </div>
+          </div>
 
-          <div className="flex justify-end gap-4">
-
+          <div className="flex justify-end gap-3 pt-4">
             <button
               type="button"
               onClick={closeModal}
-              className="px-5 py-3 rounded-2xl bg-gray-200"
+              className="px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 transition-colors text-slate-700 font-medium"
             >
               Annuler
             </button>
 
             <button
               type="submit"
-              className="px-5 py-3 rounded-2xl bg-cyan-500 text-white"
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-md hover:shadow-lg transition-all font-medium flex items-center gap-2"
             >
+              <span>✓</span>
               Ajouter
             </button>
-
           </div>
 
         </form>

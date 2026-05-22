@@ -33,7 +33,10 @@ const authMiddleware = (roleRequis) => {
       console.log("✅ Token decoded:", decoded);
 
       // 4. Attach user
-      req.user = decoded;
+      req.user = {
+  id: decoded.id || decoded._id,
+  role: decoded.role
+};
 
       console.log("👤 req.user attached:", req.user);
       console.log("🆔 user id:", req.user?.id || req.user?._id);

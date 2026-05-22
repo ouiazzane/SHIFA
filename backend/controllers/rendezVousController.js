@@ -72,7 +72,10 @@ const creerRendezVous = async (req, res) => {
 // GET /api/rendezvous/my
 const consulterMesRendezVous = async (req, res) => {
   try {
-    const appointments = await RendezVous.find()
+
+    const appointments = await RendezVous.find({
+      patientId: req.user.id
+    })
       .populate('praticienId', 'nom prenom specialite')
       .populate('slotId')
       .sort({ date: -1 });
@@ -80,6 +83,7 @@ const consulterMesRendezVous = async (req, res) => {
     res.json(appointments);
 
   } catch (error) {
+
     console.error(error);
 
     res.status(500).json({

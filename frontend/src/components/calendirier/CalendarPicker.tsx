@@ -53,39 +53,42 @@ const CalendarPicker: React.FC<CalendarPickerProps> = ({
   const nextMonth = (): void => onMonthChange(new Date(year, month + 1, 1))
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-blue-100 p-5 w-full">
+    <div className="bg-white rounded-2xl shadow-md border border-sky-100 p-5 w-full hover:shadow-lg transition-all">
 
       {/* ── Header navigation ── */}
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex items-center justify-between mb-6">
         <button
           type="button"
           onClick={prevMonth}
           aria-label="Mois précédent"
-          className="w-9 h-9 flex items-center justify-center rounded-xl border border-blue-100 text-blue-400 hover:bg-blue-50 hover:border-blue-300 transition-all duration-150 text-lg font-light"
+          className="w-9 h-9 flex items-center justify-center rounded-xl border border-sky-200 text-sky-400 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-500 transition-all duration-200 text-lg font-light"
         >
           ‹
         </button>
         <div className="text-center">
-          <h3 className="text-sm font-semibold text-slate-700 capitalize tracking-wide">
-            {MOIS[month]} {year}
-          </h3>
+          <div className="flex items-center gap-2">
+            <span className="text-lg">📅</span>
+            <h3 className="text-base font-bold text-slate-700 capitalize tracking-wide">
+              {MOIS[month]} {year}
+            </h3>
+          </div>
         </div>
         <button
           type="button"
           onClick={nextMonth}
           aria-label="Mois suivant"
-          className="w-9 h-9 flex items-center justify-center rounded-xl border border-blue-100 text-blue-400 hover:bg-blue-50 hover:border-blue-300 transition-all duration-150 text-lg font-light"
+          className="w-9 h-9 flex items-center justify-center rounded-xl border border-sky-200 text-sky-400 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-500 transition-all duration-200 text-lg font-light"
         >
           ›
         </button>
       </div>
 
       {/* ── Jours de la semaine ── */}
-      <div className="grid grid-cols-7 mb-2">
+      <div className="grid grid-cols-7 mb-3">
         {JOURS.map((j) => (
           <div
             key={j}
-            className="text-center text-xs font-semibold text-slate-400 py-1 uppercase tracking-widest"
+            className="text-center text-xs font-semibold text-sky-400 py-2 uppercase tracking-wider"
           >
             {j}
           </div>
@@ -93,7 +96,7 @@ const CalendarPicker: React.FC<CalendarPickerProps> = ({
       </div>
 
       {/* ── Grille 7×6 ── */}
-      <div className="grid grid-cols-7 gap-1" aria-busy={loadingDays}>
+      <div className="grid grid-cols-7 gap-1.5" aria-busy={loadingDays}>
         {grid.map((date, idx) => {
           if (!date) return <div key={idx} className="aspect-square" />
 
@@ -113,23 +116,27 @@ const CalendarPicker: React.FC<CalendarPickerProps> = ({
               aria-pressed={isSelected}
               className={`
                 aspect-square flex flex-col items-center justify-center rounded-xl
-                text-xs font-medium transition-all duration-150 relative
+                text-sm font-medium transition-all duration-200 relative
                 ${isPast
-                  ? 'text-slate-200 cursor-not-allowed'
+                  ? 'text-slate-200 cursor-not-allowed bg-slate-50'
                   : isSelected
-                    ? 'bg-blue-500 text-white shadow-md shadow-blue-200 scale-105'
+                    ? 'bg-gradient-to-br from-sky-400 to-sky-500 text-white shadow-md shadow-sky-200 scale-105 font-bold'
                     : isToday
-                      ? 'bg-blue-50 text-blue-600 border border-blue-200 font-bold'
+                      ? 'bg-rose-50 text-rose-500 border-2 border-rose-200 font-bold'
                       : isAvailable
-                        ? 'text-slate-700 hover:bg-blue-50 hover:text-blue-600 cursor-pointer'
-                        : 'text-slate-500 hover:bg-slate-50 cursor-pointer'
+                        ? 'text-slate-700 hover:bg-sky-50 hover:text-sky-600 hover:scale-105 cursor-pointer'
+                        : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600 hover:scale-105 cursor-pointer'
                 }
               `}
             >
               <span>{date.getDate()}</span>
               {/* Pastille verte = créneau disponible */}
               {isAvailable && !isSelected && (
-                <span className="absolute bottom-1 w-1 h-1 rounded-full bg-emerald-400" />
+                <span className="absolute -bottom-0.5 w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-sm" />
+              )}
+              {/* Pastille aujourd'hui */}
+              {isToday && !isSelected && !isAvailable && (
+                <span className="absolute -bottom-0.5 w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm" />
               )}
             </button>
           )
@@ -137,14 +144,18 @@ const CalendarPicker: React.FC<CalendarPickerProps> = ({
       </div>
 
       {/* ── Légende ── */}
-      <div className="flex items-center gap-4 mt-4 pt-4 border-t border-slate-100">
-        <span className="flex items-center gap-1.5 text-xs text-slate-400">
-          <span className="w-2 h-2 rounded-full bg-emerald-400" />
+      <div className="flex flex-wrap items-center justify-center gap-5 mt-5 pt-4 border-t border-sky-100">
+        <span className="flex items-center gap-2 text-xs text-slate-500">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm" />
           Créneaux disponibles
         </span>
-        <span className="flex items-center gap-1.5 text-xs text-slate-400">
-          <span className="w-2 h-2 rounded-full bg-blue-500" />
+        <span className="flex items-center gap-2 text-xs text-slate-500">
+          <span className="w-2.5 h-2.5 rounded-full bg-sky-500 shadow-sm" />
           Jour sélectionné
+        </span>
+        <span className="flex items-center gap-2 text-xs text-slate-500">
+          <span className="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-sm" />
+          Aujourd'hui
         </span>
       </div>
     </div>
@@ -152,4 +163,3 @@ const CalendarPicker: React.FC<CalendarPickerProps> = ({
 }
 
 export default CalendarPicker
-

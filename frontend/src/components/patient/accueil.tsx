@@ -2,6 +2,10 @@ import { Link } from "react-router-dom";
 import {
   Calendar,
   HeartPulse,
+  LogOut,
+  Home,
+  Stethoscope,
+  CalendarCheck,
 } from "lucide-react";
 
 import { useEffect, useState } from "react";
@@ -40,83 +44,87 @@ function HomePagePatient() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-white to-pink-50">
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-rose-50">
 
       {/* =========================
           HEADER
       ========================== */}
-      <header className="w-full border-b border-gray-200 bg-white/70 backdrop-blur-md">
+      <header className="w-full border-b border-sky-100 bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
 
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between flex-wrap gap-4">
 
           {/* LOGO */}
           <div className="flex items-center gap-3">
 
             <div
               className="
-                w-10 h-10
-                rounded-full
-                bg-cyan-100
+                w-11 h-11
+                rounded-xl
+                bg-gradient-to-br from-sky-400 to-sky-300
                 flex items-center justify-center
-                shadow-sm
+                shadow-md
               "
             >
-              <HeartPulse className="text-cyan-600 w-5 h-5" />
+              <HeartPulse className="text-white w-5 h-5" />
             </div>
 
-            <h1 className="text-gray-800 font-semibold text-lg">
+            <h1 className="text-slate-800 font-bold text-lg tracking-tight">
               Espace Patient
             </h1>
           </div>
 
           {/* NAVBAR */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
+          <nav className="hidden md:flex items-center gap-1 text-sm font-medium bg-white/50 rounded-xl p-1">
 
             <Link
               to="/"
-              className="text-cyan-500 hover:text-cyan-600 transition"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-sky-50 hover:text-sky-600 transition-all"
             >
+              <Home className="w-4 h-4" />
               Accueil
             </Link>
 
             <Link
               to="/praticiens"
-              className="text-gray-600 hover:text-cyan-500 transition"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-sky-50 hover:text-sky-600 transition-all"
             >
+              <Stethoscope className="w-4 h-4" />
               Praticiens
             </Link>
 
             <Link
               to="/my-appointments"
-              className="text-gray-600 hover:text-cyan-500 transition"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-slate-600 hover:bg-sky-50 hover:text-sky-600 transition-all"
             >
+              <CalendarCheck className="w-4 h-4" />
               Mes Rendez-vous
             </Link>
           </nav>
 
-         {/* LOGOUT */}
-<button
-  onClick={() => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+          {/* LOGOUT */}
+          <button
+            onClick={() => {
+              localStorage.removeItem("token");
+              localStorage.removeItem("user");
 
-    window.location.href = "/login";
-  }}
-  className="
-    bg-red-500
-    hover:bg-red-600
-    text-white
-    px-5
-    py-2
-    rounded-full
-    text-sm
-    font-medium
-    transition
-    shadow-md
-  "
->
-  Déconnexion
-</button>
+              window.location.href = "/login";
+            }}
+            className="
+              flex items-center gap-2
+              bg-gradient-to-r from-rose-400 to-rose-500
+              hover:from-rose-500 hover:to-rose-600
+              text-white
+              px-5 py-2
+              rounded-xl
+              text-sm
+              font-medium
+              transition-all
+              shadow-md hover:shadow-lg
+            "
+          >
+            <LogOut className="w-4 h-4" />
+            Déconnexion
+          </button>
         </div>
       </header>
 
@@ -126,13 +134,23 @@ function HomePagePatient() {
       <section className="max-w-6xl mx-auto px-6 py-16">
 
         {/* TITLE */}
-        <div className="mb-12">
+        <div className="mb-12 text-center md:text-left">
 
-          <h2 className="text-4xl font-bold text-gray-800 mb-3">
-            Bonjour 👋
+          <h2 className="text-4xl font-bold text-slate-800 mb-3">
+            Bonjour{" "}
+
+            <span className="bg-gradient-to-r from-sky-500 to-rose-500 bg-clip-text text-transparent">
+              {
+                JSON.parse(
+                  localStorage.getItem("user") || "{}"
+                )?.nom || "Patient"
+              }
+            </span>
+
+            <span className="text-4xl">👋</span>
           </h2>
 
-          <p className="text-gray-500 text-lg">
+          <p className="text-slate-500 text-lg">
             Bienvenue dans votre espace patient.
           </p>
         </div>
@@ -146,16 +164,18 @@ function HomePagePatient() {
           <Link
             to="/my-appointments"
             className="
+              group
               relative
               overflow-hidden
               bg-white/80
               backdrop-blur-xl
-              border border-white/60
-              rounded-[32px]
-              shadow-[0_20px_80px_-20px_rgba(0,0,0,0.15)]
-              p-10
-              hover:scale-[1.02]
-              transition
+              border border-sky-100
+              rounded-2xl
+              shadow-lg hover:shadow-xl
+              p-8
+              hover:-translate-y-1
+              transition-all
+              duration-300
             "
           >
 
@@ -167,10 +187,12 @@ function HomePagePatient() {
                 right-0
                 w-40
                 h-40
-                bg-cyan-100
+                bg-gradient-to-br from-sky-200 to-sky-100
                 rounded-full
                 blur-3xl
                 opacity-40
+                group-hover:opacity-60
+                transition-opacity
               "
             />
 
@@ -178,35 +200,36 @@ function HomePagePatient() {
             <div
               className="
                 relative
-                w-20 h-20
-                rounded-3xl
-                bg-cyan-100
+                w-16 h-16
+                rounded-xl
+                bg-gradient-to-br from-sky-100 to-sky-50
                 flex items-center justify-center
-                mb-8
+                mb-6
               "
             >
-              <Calendar className="w-10 h-10 text-cyan-600" />
+              <Calendar className="w-8 h-8 text-sky-500" />
             </div>
 
             {/* NUMBER */}
             <h3
               className="
                 relative
-                text-7xl
+                text-6xl
                 font-bold
-                text-cyan-600
-                mb-4
+                bg-gradient-to-r from-sky-500 to-sky-600
+                bg-clip-text text-transparent
+                mb-3
               "
             >
               {loading ? "..." : rdvsCount}
             </h3>
 
             {/* TEXT */}
-            <h4 className="relative text-2xl font-bold text-gray-800 mb-3">
+            <h4 className="relative text-xl font-bold text-slate-800 mb-2">
               Mes rendez-vous
             </h4>
 
-            <p className="relative text-gray-500 leading-relaxed">
+            <p className="relative text-slate-500 leading-relaxed text-sm">
               Consultez, modifiez ou annulez
               vos rendez-vous médicaux.
             </p>
@@ -215,16 +238,18 @@ function HomePagePatient() {
             <div
               className="
                 relative
-                mt-8
+                mt-6
                 inline-flex
                 items-center
                 gap-2
-                bg-cyan-50
-                text-cyan-600
-                px-5 py-3
-                rounded-full
+                bg-sky-50
+                text-sky-600
+                px-4 py-2
+                rounded-xl
                 text-sm
                 font-medium
+                group-hover:bg-sky-100
+                transition-all
               "
             >
               Voir mes rendez-vous →
@@ -237,16 +262,18 @@ function HomePagePatient() {
           <Link
             to="/praticiens"
             className="
+              group
               relative
               overflow-hidden
               bg-white/80
               backdrop-blur-xl
-              border border-white/60
-              rounded-[32px]
-              shadow-[0_20px_80px_-20px_rgba(0,0,0,0.15)]
-              p-10
-              hover:scale-[1.02]
-              transition
+              border border-rose-100
+              rounded-2xl
+              shadow-lg hover:shadow-xl
+              p-8
+              hover:-translate-y-1
+              transition-all
+              duration-300
             "
           >
 
@@ -258,10 +285,12 @@ function HomePagePatient() {
                 left-0
                 w-40
                 h-40
-                bg-pink-100
+                bg-gradient-to-tr from-rose-200 to-rose-100
                 rounded-full
                 blur-3xl
                 opacity-40
+                group-hover:opacity-60
+                transition-opacity
               "
             />
 
@@ -269,24 +298,24 @@ function HomePagePatient() {
             <div
               className="
                 relative
-                w-20 h-20
-                rounded-3xl
-                bg-pink-100
+                w-16 h-16
+                rounded-xl
+                bg-gradient-to-br from-rose-100 to-rose-50
                 flex items-center justify-center
-                mb-8
-                text-4xl
+                mb-6
+                text-3xl
               "
             >
               👩‍⚕️
             </div>
 
             {/* TITLE */}
-            <h3 className="relative text-3xl font-bold text-gray-800 mb-4">
+            <h3 className="relative text-2xl font-bold text-slate-800 mb-3">
               Nos praticiens
             </h3>
 
             {/* TEXT */}
-            <p className="relative text-gray-500 leading-relaxed">
+            <p className="relative text-slate-500 leading-relaxed text-sm">
               Découvrez les spécialistes disponibles
               et prenez un rendez-vous rapidement.
             </p>
@@ -295,16 +324,18 @@ function HomePagePatient() {
             <div
               className="
                 relative
-                mt-8
+                mt-6
                 inline-flex
                 items-center
                 gap-2
-                bg-pink-50
-                text-pink-600
-                px-5 py-3
-                rounded-full
+                bg-rose-50
+                text-rose-600
+                px-4 py-2
+                rounded-xl
                 text-sm
                 font-medium
+                group-hover:bg-rose-100
+                transition-all
               "
             >
               Voir les praticiens →

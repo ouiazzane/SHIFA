@@ -9,8 +9,19 @@ router.get('/', slotController.getSlots);
 // POST /api/slots (praticien authentifié uniquement)
 router.post('/', authMiddleware('praticien'), slotController.createSlot);
 
-// PUT /api/slots/:id (praticien authentifié uniquement)
-router.put('/:id', authMiddleware('praticien'), slotController.updateSlotStatus);
+// UPDATE STATUS فقط
+router.put(
+  '/:id/status',
+  authMiddleware('praticien'),
+  slotController.updateSlotStatus
+);
+
+// UPDATE FULL SLOT (date + heures)
+router.put(
+  '/:id',
+  authMiddleware('praticien'),
+  slotController.updateSlot
+);
 
 // DELETE /api/slots/:id (praticien authentifié uniquement)
 router.delete('/:id', authMiddleware('praticien'), slotController.deleteSlot);

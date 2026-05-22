@@ -35,9 +35,7 @@ function MyAppointments() {
     try {
       await cancelRendezVous(id);
 
-      setRdvs((prev) =>
-        prev.filter((r: any) => r._id !== id)
-      );
+      setRdvs((prev) => prev.filter((r: any) => r._id !== id));
 
       alert("Rendez-vous annulé");
     } catch (err: any) {
@@ -47,14 +45,17 @@ function MyAppointments() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-cyan-50 via-white to-pink-50">
-        <p className="text-gray-500">Chargement...</p>
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="text-center">
+          <div className="w-10 h-10 border-4 border-sky-200 border-t-sky-500 rounded-full animate-spin mx-auto mb-3"></div>
+          <p className="text-sky-600 font-medium">Chargement...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-white to-pink-50 py-10 px-4">
+    <div className="min-h-screen bg-white py-10 px-4">
 
       <div className="max-w-5xl mx-auto">
 
@@ -62,66 +63,33 @@ function MyAppointments() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
 
           <div>
-            <h1 className="text-3xl font-bold text-gray-800">
+            <h1 className="text-2xl font-semibold text-slate-800">
               Mes rendez-vous
             </h1>
-
-            <p className="text-gray-500 mt-1">
-              Gérez vos consultations médicales
+            <p className="text-slate-500 text-sm mt-1">
+              Gestion des consultations médicales
             </p>
           </div>
-
-          {/* BACK */}
-          <button
-            onClick={() => navigate("/")}
-            className="
-              bg-white/80 backdrop-blur
-              border border-white/60
-              hover:border-cyan-400
-              hover:text-cyan-600
-              px-5 py-3
-              rounded-2xl
-              font-medium
-              transition
-              shadow-sm
-            "
-          >
-            ← Retour aux praticiens
-          </button>
 
         </div>
 
         {/* EMPTY */}
         {rdvs.length === 0 && (
-          <div className="
-            bg-white/80 backdrop-blur
-            rounded-3xl
-            shadow-sm
-            border border-white/60
-            p-10 text-center
-          ">
+          <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center">
 
-            <div className="text-5xl mb-4">📅</div>
+            <div className="text-5xl mb-3">📅</div>
 
-            <h2 className="text-xl font-semibold text-gray-800 mb-2">
+            <h2 className="text-lg font-semibold text-slate-800">
               Aucun rendez-vous
             </h2>
 
-            <p className="text-gray-500 mb-6">
+            <p className="text-slate-500 mt-2 mb-5">
               Vous n'avez encore réservé aucune consultation.
             </p>
 
             <button
               onClick={() => navigate("/")}
-              className="
-                bg-cyan-500
-                hover:bg-cyan-600
-                text-white
-                px-6 py-3
-                rounded-2xl
-                font-medium
-                transition
-              "
+              className="bg-sky-500 hover:bg-sky-600 text-white px-6 py-2.5 rounded-xl"
             >
               Réserver un rendez-vous
             </button>
@@ -130,100 +98,67 @@ function MyAppointments() {
         )}
 
         {/* LIST */}
-        <div className="grid gap-5">
+        <div className="grid gap-4">
 
           {rdvs.map((r: any) => (
 
             <div
               key={r._id}
-              className="
-                bg-white/80 backdrop-blur
-                rounded-3xl
-                shadow-sm
-                border border-white/60
-                p-6
-                hover:shadow-lg
-                transition
-              "
+              className="bg-white border border-slate-200 rounded-2xl p-5 hover:shadow-md transition"
             >
 
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div className="flex flex-col lg:flex-row lg:justify-between gap-6">
 
-                {/* INFO */}
+                {/* LEFT */}
                 <div className="flex items-start gap-4">
 
-                  <div className="
-                    w-16 h-16
-                    rounded-2xl
-                    bg-cyan-100
-                    flex items-center justify-center
-                    text-2xl
-                  ">
+                  <div className="w-14 h-14 rounded-xl bg-sky-50 flex items-center justify-center text-2xl">
                     👩‍⚕️
                   </div>
 
                   <div>
 
-                    <h2 className="text-xl font-bold text-gray-800">
+                    <h2 className="text-lg font-semibold text-slate-800">
                       Dr. {r.praticienId?.prenom} {r.praticienId?.nom}
                     </h2>
 
-                    <p className="text-cyan-600 font-medium mt-1">
+                    <p className="text-sky-600 text-sm font-medium">
                       {r.praticienId?.specialite}
                     </p>
 
-                    <div className="mt-4 flex flex-col gap-1 text-sm text-gray-500">
+                    {/* DATE + MOTIF INLINE */}
+                    <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
 
-                      <p>📅 {r.date}</p>
-                      <p>⏰ {r.heureDebut} - {r.heureFin}</p>
+                      <div className="flex items-center gap-1.5 bg-sky-50 px-3 py-1.5 rounded-lg">
+                        <span>📅</span>
+                        <span className="text-slate-700">{r.date}</span>
+                      </div>
+
+                      {r.motif && (
+                        <div className="flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-lg">
+                          <span>🩺</span>
+                          <span className="text-slate-700">{r.motif}</span>
+                        </div>
+                      )}
 
                     </div>
-
-                    {r.motif && (
-                      <div className="
-                        mt-4
-                        bg-white/60
-                        border border-white/50
-                        rounded-2xl
-                        p-4
-                      ">
-                        <p className="text-sm text-gray-500 mb-1">Motif</p>
-                        <p className="text-gray-700">{r.motif}</p>
-                      </div>
-                    )}
 
                   </div>
                 </div>
 
                 {/* ACTIONS */}
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex gap-3 lg:items-center">
 
                   <button
                     onClick={() => navigate(`/rdv/edit/${r._id}`)}
-                    className="
-                      bg-cyan-500
-                      hover:bg-cyan-600
-                      text-white
-                      px-5 py-3
-                      rounded-2xl
-                      font-medium
-                      transition
-                    "
+                    className="bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-xl text-sm"
                   >
                     Modifier
                   </button>
 
                   <button
                     onClick={() => handleCancel(r._id)}
-                    className="
-                      bg-pink-500
-                      hover:bg-pink-600
-                      text-white
-                      px-5 py-3
-                      rounded-2xl
-                      font-medium
-                      transition
-                    "
+                    className="bg-rose-500 hover:bg-rose-600 text-white px-4 py-2 rounded-xl text-sm"
                   >
                     Annuler
                   </button>

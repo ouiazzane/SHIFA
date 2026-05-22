@@ -6,12 +6,11 @@ const PractitionerCard = ({ practitioner }: any) => {
   return (
     <div className="
       group
-      bg-white/80
-      backdrop-blur-xl
-      border border-white/60
+      bg-white
+      border border-sky-100
       rounded-2xl
-      shadow-lg
-      hover:shadow-2xl
+      shadow-md
+      hover:shadow-xl
       transition-all duration-300
       overflow-hidden
       transform hover:-translate-y-1
@@ -19,42 +18,39 @@ const PractitionerCard = ({ practitioner }: any) => {
 
       {/* Zone clic → page détail */}
       <div
-        className="cursor-pointer"
+        className="cursor-pointer p-5"
         onClick={() => navigate(`/practitioners/${practitioner._id}`)}
       >
-        <div className="relative overflow-hidden">
 
-          <img
-            src={practitioner.photo}
-            alt={`${practitioner.prenom} ${practitioner.nom}`}
-            className="w-full h-48 object-cover rounded-t-2xl group-hover:scale-110 transition-transform duration-500"
-          />
+        {/* Header avec icône */}
+        <div className="flex items-start justify-between mb-4">
+          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-sky-100 to-sky-50 flex items-center justify-center shadow-sm">
+            <span className="text-3xl">👩‍⚕️</span>
+          </div>
 
-          <div className="absolute inset-0 bg-gradient-to-t from-cyan-900/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-          {/* Experience */}
+          {/* Experience Badge */}
           <div className="
-            absolute top-3 right-3
-            bg-white/90 backdrop-blur-sm
-            rounded-full px-3 py-1
+            bg-sky-50
+            rounded-full px-3 py-1.5
             text-xs font-semibold
-            text-cyan-600
+            text-sky-600
+            border border-sky-100
           ">
-            {practitioner.anneesExperience} ans
+            📅 {practitioner.anneesExperience} ans
           </div>
         </div>
 
         {/* Infos */}
-        <div className="p-5">
+        <div>
 
-          <h3 className="text-xl font-bold mb-1 text-gray-800">
-            {practitioner.prenom} {practitioner.nom}
+          <h3 className="text-xl font-bold mb-1 text-slate-800">
+            Dr. {practitioner.prenom} {practitioner.nom}
           </h3>
 
           {/* spécialité */}
           <div className="flex items-center gap-2 mb-3">
 
-            <span className="inline-flex items-center gap-1 text-sm text-cyan-600 font-medium">
+            <span className="inline-flex items-center gap-1.5 text-sm text-sky-600 font-medium bg-sky-50 px-2.5 py-1 rounded-lg">
 
               <svg
                 className="w-4 h-4"
@@ -75,8 +71,7 @@ const PractitionerCard = ({ practitioner }: any) => {
           </div>
 
           {/* disponibilité */}
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-
+          <div className="flex items-center gap-2 text-sm text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg w-fit">
             <svg
               className="w-4 h-4"
               fill="none"
@@ -87,12 +82,17 @@ const PractitionerCard = ({ practitioner }: any) => {
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth={2}
-                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
-
-            <span>Disponible dès maintenant</span>
+            <span className="text-xs font-medium">Disponible dès maintenant</span>
           </div>
+
+          {/* Description courte */}
+          <p className="mt-4 text-sm text-slate-500 line-clamp-2">
+            {practitioner.description || "Professionnel de santé dédié à votre bien-être et à celui de votre famille."}
+          </p>
+
         </div>
       </div>
 
@@ -107,22 +107,24 @@ const PractitionerCard = ({ practitioner }: any) => {
           }}
           className="
             w-full
-            bg-cyan-500
-            hover:bg-cyan-600
+            bg-gradient-to-r from-sky-400 to-sky-500
+            hover:from-sky-500 hover:to-sky-600
             text-white
-            py-3
+            py-2.5
             rounded-xl
             transition-all
             duration-300
             transform
             hover:scale-105
             font-semibold
-            shadow-md
+            shadow-md hover:shadow-lg
+            flex items-center justify-center gap-2
           "
         >
-          <div className="flex items-center justify-center gap-2">
-            Voir disponibilités
-          </div>
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          Voir disponibilités
         </button>
 
         {/* PRENDRE RDV */}
@@ -134,22 +136,25 @@ const PractitionerCard = ({ practitioner }: any) => {
           className="
             w-full
             bg-white
-            border-2 border-pink-400
-            text-pink-500
-            hover:bg-pink-500
+            border-2 border-rose-300
+            text-rose-500
+            hover:bg-gradient-to-r hover:from-rose-400 hover:to-rose-500
             hover:text-white
-            py-3
+            hover:border-rose-400
+            py-2.5
             rounded-xl
             transition-all
             duration-300
             transform
             hover:scale-105
             font-semibold
+            flex items-center justify-center gap-2
           "
         >
-          <div className="flex items-center justify-center gap-2">
-            Prendre rendez-vous
-          </div>
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          Prendre rendez-vous
         </button>
 
       </div>

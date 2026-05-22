@@ -74,6 +74,20 @@ export const updateSlotStatus = async (
   const res = await API.put(`/slots/${id}`, { statut });
   return res.data;
 };
+// ============================
+// UPDATE SLOT (date + heures)
+// ============================
+export const updateSlot = async (
+  id: string,
+  data: {
+    date?: string;
+    heureDebut?: string;
+    heureFin?: string;
+  }
+) => {
+  const res = await API.put(`/slots/${id}`, data);
+  return res.data;
+};
 
 // ============================
 // DELETE SLOT

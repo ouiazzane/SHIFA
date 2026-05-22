@@ -9,6 +9,7 @@ export const getPractitionerById = (id: string) => {
 };
 
 // ✅ FIX IMPORTANT : backend utilise "praticien"
+// ✅ صحيح
 export const getSlots = (id: string, date: string) => {
-  return API.get(`/slots?praticien=${id}&date=${date}`);
+  return API.get(`/slots?practitionerId=${id}&date=${date}`);
 };

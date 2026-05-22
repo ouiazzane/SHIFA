@@ -20,42 +20,29 @@ const practitionerId = user?._id || user?.id || "";
   // FETCH SLOTS
   // ======================
 const fetchSlots = async () => {
-
   console.log("USER:", user);
   console.log("PRACTITIONER ID:", practitionerId);
   console.log("DATE:", date);
 
-  // ❌ نحيدو date من الشرط
   if (!practitionerId) {
-
     console.log("❌ NO PRACTITIONER ID");
-
     setSlots([]);
-
     return;
   }
 
   try {
-
     console.log("🚀 CALLING API...");
 
-    const data = await getSlots(
-      practitionerId,
-      date
-    );
+    const data = await getSlots(practitionerId, date);
 
     console.log("✅ SLOTS RESPONSE:", data);
 
     setSlots(data);
-
   } catch (err) {
-
     console.log("❌ ERROR:", err);
-
     setSlots([]);
   }
 };
-
   useEffect(() => {
     fetchSlots();
   }, [date, practitionerId]);

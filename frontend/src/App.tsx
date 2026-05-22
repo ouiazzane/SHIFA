@@ -25,7 +25,7 @@ import Dashboard from "./components/interfacepraticien/Dashboard";
 import Disponibilites from "./components/interfacepraticien/Disponibilites";
 
 import RendezVous from "./components/interfacepraticien/RendezVous";
-import type { Disponibilite } from './types/models'
+import type { Disponibilite } from './types/index'
 
 interface Practitioner {
   _id: string
@@ -178,3 +178,4 @@ function App() {
 }
 
 export default App
+

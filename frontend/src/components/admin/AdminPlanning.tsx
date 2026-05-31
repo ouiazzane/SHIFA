@@ -103,10 +103,10 @@ const AdminPlanning: React.FC = () => {
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
-      {/* Header */}
+      {/* Header - icône modifiée en cyan */}
       <div className="mb-6">
         <h1 className="text-xl font-semibold text-slate-800 flex items-center gap-2">
-          <Settings className="h-5 w-5 text-blue-500" />
+          <Settings className="h-5 w-5 text-cyan-500" />
           Horaires du cabinet
         </h1>
         <p className="text-sm text-slate-400 mt-0.5">
@@ -132,10 +132,10 @@ const AdminPlanning: React.FC = () => {
 
       {/* Formulaire */}
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-        {/* Jours d'ouverture */}
+        {/* Jours d'ouverture - icône et bouton jours modifiés en cyan */}
         <div className="p-6 border-b border-slate-100">
           <div className="flex items-center gap-2 mb-4">
-            <Calendar className="h-5 w-5 text-blue-500" />
+            <Calendar className="h-5 w-5 text-cyan-500" />
             <h2 className="text-md font-semibold text-slate-700">Jours d'ouverture</h2>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -146,7 +146,7 @@ const AdminPlanning: React.FC = () => {
                 onClick={() => toggleJour(jour)}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-all capitalize ${
                   horaires.joursOuverts.includes(jour)
-                    ? 'bg-blue-500 text-white shadow-sm'
+                    ? 'bg-cyan-500 text-white shadow-sm'
                     : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
                 }`}
               >
@@ -156,10 +156,10 @@ const AdminPlanning: React.FC = () => {
           </div>
         </div>
 
-        {/* Horaires */}
+        {/* Horaires - icône modifiée en cyan */}
         <div className="p-6 border-b border-slate-100">
           <div className="flex items-center gap-2 mb-4">
-            <Clock className="h-5 w-5 text-blue-500" />
+            <Clock className="h-5 w-5 text-cyan-500" />
             <h2 className="text-md font-semibold text-slate-700">Horaires d'ouverture</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -171,7 +171,7 @@ const AdminPlanning: React.FC = () => {
                 type="time"
                 value={horaires.heureDebut}
                 onChange={(e) => setHoraires(prev => ({ ...prev, heureDebut: e.target.value }))}
-                className="w-full text-sm border border-slate-200 rounded-lg px-4 py-2.5 focus:outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-50"
+                className="w-full text-sm border border-slate-200 rounded-lg px-4 py-2.5 focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-50"
               />
             </div>
             <div>
@@ -182,23 +182,23 @@ const AdminPlanning: React.FC = () => {
                 type="time"
                 value={horaires.heureFin}
                 onChange={(e) => setHoraires(prev => ({ ...prev, heureFin: e.target.value }))}
-                className="w-full text-sm border border-slate-200 rounded-lg px-4 py-2.5 focus:outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-50"
+                className="w-full text-sm border border-slate-200 rounded-lg px-4 py-2.5 focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-50"
               />
             </div>
           </div>
         </div>
 
-        {/* Durée des créneaux */}
+        {/* Durée des créneaux - icône modifiée en cyan */}
         <div className="p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Clock className="h-5 w-5 text-blue-500" />
+            <Clock className="h-5 w-5 text-cyan-500" />
             <h2 className="text-md font-semibold text-slate-700">Durée des créneaux</h2>
           </div>
           <div className="max-w-xs">
             <select
               value={horaires.dureeCreneauMinutes}
               onChange={(e) => setHoraires(prev => ({ ...prev, dureeCreneauMinutes: parseInt(e.target.value) }))}
-              className="w-full text-sm border border-slate-200 rounded-lg px-4 py-2.5 focus:outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-50"
+              className="w-full text-sm border border-slate-200 rounded-lg px-4 py-2.5 focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-50"
             >
               <option value={15}>15 minutes</option>
               <option value={20}>20 minutes</option>
@@ -233,13 +233,13 @@ const AdminPlanning: React.FC = () => {
           </div>
         </div>
 
-        {/* Bouton sauvegarder */}
+        {/* Bouton sauvegarder - modifié en cyan */}
         <div className="px-6 py-4 border-t border-slate-100">
           <button
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl hover:from-blue-600 hover:to-blue-700 transition shadow-sm text-sm font-medium disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 bg-cyan-500 hover:bg-cyan-600 text-white rounded-xl transition shadow-sm text-sm font-medium disabled:opacity-50"
           >
             <Save className="h-4 w-4" />
             {saving ? 'Enregistrement...' : 'Enregistrer les horaires'}

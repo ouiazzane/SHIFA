@@ -1,35 +1,27 @@
 /**
  * AdminRendezVous.tsx
- * Page Admin — Consultation des Rendez-vous (lecture seule)
- * L'admin peut uniquement consulter les rendez-vous, ni modifier ni supprimer
+ * Page Admin — Consultation des rendez-vous (lecture seule)
+ * S'intègre parfaitement dans le conteneur parent d'AdminDashboard
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { AlertCircle, Calendar, Search } from 'lucide-react';
 import type { RendezVous, StatutRdv, Personne, Praticien, Disponibilite } from '../../types';
 import { fetchAllRendezVous } from '../../services/adminService';
 
-// Helpers
+// Helpers (identiques)
 function getPersonne(p: string | Personne | undefined): Personne | null {
-  if (typeof p === 'object' && p !== null && '_id' in p) {
-    return p as Personne;
-  }
+  if (typeof p === 'object' && p !== null && '_id' in p) return p as Personne;
   return null;
 }
-
 function getPraticien(p: string | Personne | Praticien | undefined): Praticien | null {
-  if (typeof p === 'object' && p !== null && '_id' in p) {
-    return p as Praticien;
-  }
+  if (typeof p === 'object' && p !== null && '_id' in p) return p as Praticien;
   return null;
 }
-
 function getDisponibilite(s: string | Disponibilite | undefined): Disponibilite | null {
-  if (typeof s === 'object' && s !== null && 'heureDebut' in s) {
-    return s as Disponibilite;
-  }
+  if (typeof s === 'object' && s !== null && 'heureDebut' in s) return s as Disponibilite;
   return null;
 }
-
 function formatDate(iso: string): string {
   try {
     return new Date(iso).toLocaleDateString('fr-FR', {
@@ -43,124 +35,99 @@ function formatDate(iso: string): string {
   }
 }
 
-// Config statuts
+// Configuration des statuts
 const STATUT_CONFIG: Record<StatutRdv, { label: string; badge: string; dot: string }> = {
-  'confirmé': {
+  confirmé: {
     label: 'Confirmé',
     badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-    dot: 'bg-emerald-400'
+    dot: 'bg-emerald-400',
   },
   'en attente': {
     label: 'En attente',
     badge: 'bg-amber-50 text-amber-700 border border-amber-200',
-    dot: 'bg-amber-400'
+    dot: 'bg-amber-400',
   },
-  'annulé': {
+  annulé: {
     label: 'Annulé',
     badge: 'bg-red-50 text-red-600 border border-red-200',
-    dot: 'bg-red-400'
+    dot: 'bg-red-400',
   },
 };
 
-// Skeleton
-const Skeleton: React.FC = () => (
-  <div className="flex flex-col gap-2">
-    {[1, 2, 3, 4, 5].map(i => (
-      <div key={i} className="bg-white rounded-xl border border-slate-100 p-4 flex gap-4 animate-pulse">
-        <div className="w-8 h-4 bg-slate-100 rounded" />
-        <div className="w-32 h-4 bg-slate-100 rounded" />
-        <div className="w-24 h-4 bg-slate-100 rounded" />
-        <div className="w-24 h-4 bg-slate-100 rounded" />
-        <div className="ml-auto w-16 h-5 bg-slate-100 rounded-full" />
+// Squelette de chargement
+const SkeletonLoader: React.FC = () => (
+  <div className="space-y-3">
+    {[1, 2, 3, 4].map((i) => (
+      <div key={i} className="bg-white rounded-xl border border-slate-100 p-4 animate-pulse">
+        <div className="flex items-center gap-4">
+          <div className="w-8 h-4 bg-slate-100 rounded" />
+          <div className="w-32 h-4 bg-slate-100 rounded" />
+          <div className="w-24 h-4 bg-slate-100 rounded" />
+          <div className="w-24 h-4 bg-slate-100 rounded" />
+          <div className="ml-auto w-16 h-5 bg-slate-100 rounded-full" />
+        </div>
       </div>
     ))}
   </div>
 );
 
-// Modal détails (lecture seule, pas de bouton annuler)
-interface ModalProps {
-  rdv: RendezVous;
-  onClose: () => void;
-}
-
-const DetailModal: React.FC<ModalProps> = ({ rdv, onClose }) => {
+// Modale de détail (inchangée)
+const DetailModal: React.FC<{ rdv: RendezVous; onClose: () => void }> = ({ rdv, onClose }) => {
   const praticien = getPraticien(rdv.praticienId);
   const patient = getPersonne(rdv.patientId);
-  const disponibilite = getDisponibilite(rdv.slotId);
+  const slot = getDisponibilite(rdv.slotId);
   const cfg = STATUT_CONFIG[rdv.statut];
 
   return (
     <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-xl w-full max-w-md">
-        <div className="flex items-center justify-between p-5 border-b border-slate-100">
-          <h3 className="text-sm font-semibold text-slate-800">Détail du rendez-vous</h3>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600 text-lg leading-none">
-            ✕
-          </button>
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
+        <div className="flex justify-between items-center p-5 border-b">
+          <h3 className="text-lg font-semibold text-slate-800">Détail du rendez-vous</h3>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600">✕</button>
         </div>
-
-        <div className="p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-400 font-medium uppercase tracking-wide">Statut</span>
-            <span className={`text-xs font-medium px-2.5 py-1 rounded-full flex items-center gap-1.5 ${cfg?.badge || 'bg-gray-100 text-gray-600'}`}>
-              <span className={`w-1.5 h-1.5 rounded-full ${cfg?.dot || 'bg-gray-400'}`} />
-              {cfg?.label || rdv.statut}
+        <div className="p-5 space-y-4">
+          <div className="flex justify-between">
+            <span className="text-sm text-slate-500">Statut</span>
+            <span className={`text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1.5 ${cfg?.badge}`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${cfg?.dot}`} />
+              {cfg?.label}
             </span>
           </div>
-
-          <div className="h-px bg-slate-100" />
-
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-400">Date</span>
-            <span className="font-medium text-slate-700">{formatDate(rdv.date)}</span>
+          <div className="flex justify-between">
+            <span className="text-sm text-slate-500">Date</span>
+            <span className="text-sm font-medium text-slate-700">{formatDate(rdv.date)}</span>
           </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-400">Heure</span>
-            <span className="font-medium text-slate-700">
-              {disponibilite ? `${disponibilite.heureDebut} – ${disponibilite.heureFin}` : rdv.heure || '—'}
+          <div className="flex justify-between">
+            <span className="text-sm text-slate-500">Heure</span>
+            <span className="text-sm font-medium text-slate-700">
+              {slot ? `${slot.heureDebut} – ${slot.heureFin}` : rdv.heure}
             </span>
           </div>
-
-          <div className="h-px bg-slate-100" />
-
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-400">Praticien</span>
-            <span className="font-medium text-slate-700">
-              {praticien ? `Dr. ${praticien.prenom} ${praticien.nom}` : '—'}
+          <div className="flex justify-between">
+            <span className="text-sm text-slate-500">Praticien</span>
+            <span className="text-sm font-medium text-slate-700">
+              Dr. {praticien?.prenom} {praticien?.nom}
             </span>
           </div>
           {praticien?.specialite && (
-            <div className="flex justify-between text-sm">
-              <span className="text-slate-400">Spécialité</span>
-              <span className="text-slate-600">{praticien.specialite}</span>
+            <div className="flex justify-between">
+              <span className="text-sm text-slate-500">Spécialité</span>
+              <span className="text-sm text-slate-600">{praticien.specialite}</span>
             </div>
           )}
-
-          <div className="h-px bg-slate-100" />
-
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-400">Patient</span>
-            <span className="font-medium text-slate-700">
-              {patient ? `${patient.prenom} ${patient.nom}` : '—'}
+          <div className="flex justify-between">
+            <span className="text-sm text-slate-500">Patient</span>
+            <span className="text-sm font-medium text-slate-700">
+              {patient?.prenom} {patient?.nom}
             </span>
           </div>
-
-          <div className="h-px bg-slate-100" />
-
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-slate-400 font-medium uppercase tracking-wide">Motif</span>
-            <p className="text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
-              {rdv.motif || 'Non spécifié'}
-            </p>
+          <div>
+            <span className="text-sm text-slate-500">Motif</span>
+            <p className="mt-1 text-sm text-slate-700 bg-slate-50 p-2 rounded-lg">{rdv.motif || 'Non spécifié'}</p>
           </div>
         </div>
-
-        <div className="flex gap-3 p-5 border-t border-slate-100">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 text-sm font-medium text-slate-600 bg-slate-100 py-2.5 rounded-xl hover:bg-slate-200 transition-all"
-          >
+        <div className="p-5 border-t">
+          <button onClick={onClose} className="w-full bg-slate-100 text-slate-700 py-2 rounded-xl hover:bg-slate-200 transition">
             Fermer
           </button>
         </div>
@@ -169,19 +136,16 @@ const DetailModal: React.FC<ModalProps> = ({ rdv, onClose }) => {
   );
 };
 
-// Composant principal
-type FilterStatut = 'tous' | StatutRdv;
-
 const AdminRendezVous: React.FC = () => {
   const [rdvs, setRdvs] = useState<RendezVous[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<RendezVous | null>(null);
-  const [search, setSearch] = useState<string>('');
-  const [filterStatut, setFilterStatut] = useState<FilterStatut>('tous');
+  const [search, setSearch] = useState('');
+  const [filterStatut, setFilterStatut] = useState<'tous' | StatutRdv>('tous');
 
   useEffect(() => {
-    const load = async (): Promise<void> => {
+    const load = async () => {
       setLoading(true);
       setError(null);
       try {
@@ -189,7 +153,6 @@ const AdminRendezVous: React.FC = () => {
         setRdvs(Array.isArray(data) ? data : []);
       } catch (err) {
         setError((err as Error).message);
-        setRdvs([]);
       } finally {
         setLoading(false);
       }
@@ -199,43 +162,39 @@ const AdminRendezVous: React.FC = () => {
 
   const filtered = useMemo(() => {
     if (!Array.isArray(rdvs)) return [];
-    
-    return rdvs.filter(rdv => {
+    return rdvs.filter((rdv) => {
       const matchStatut = filterStatut === 'tous' || rdv.statut === filterStatut;
       const praticien = getPraticien(rdv.praticienId);
       const patient = getPersonne(rdv.patientId);
-      const searchLower = search.toLowerCase();
+      const term = search.toLowerCase();
       const matchSearch = !search ||
-        (rdv.motif && rdv.motif.toLowerCase().includes(searchLower)) ||
-        (praticien?.nom && praticien.nom.toLowerCase().includes(searchLower)) ||
-        (praticien?.prenom && praticien.prenom.toLowerCase().includes(searchLower)) ||
-        (patient?.nom && patient.nom.toLowerCase().includes(searchLower)) ||
-        (patient?.prenom && patient.prenom.toLowerCase().includes(searchLower));
+        (rdv.motif?.toLowerCase().includes(term)) ||
+        (praticien?.nom?.toLowerCase().includes(term)) ||
+        (praticien?.prenom?.toLowerCase().includes(term)) ||
+        (patient?.nom?.toLowerCase().includes(term)) ||
+        (patient?.prenom?.toLowerCase().includes(term));
       return matchStatut && matchSearch;
     });
   }, [rdvs, filterStatut, search]);
 
-  const counts = useMemo(() => {
-    const rdvArray = Array.isArray(rdvs) ? rdvs : [];
-    return {
-      tous: rdvArray.length,
-      confirmé: rdvArray.filter(r => r.statut === 'confirmé').length,
-      'en attente': rdvArray.filter(r => r.statut === 'en attente').length,
-      annulé: rdvArray.filter(r => r.statut === 'annulé').length,
-    };
-  }, [rdvs]);
+  const counts = {
+    tous: rdvs.length,
+    confirmé: rdvs.filter((r) => r.statut === 'confirmé').length,
+    'en attente': rdvs.filter((r) => r.statut === 'en attente').length,
+    annulé: rdvs.filter((r) => r.statut === 'annulé').length,
+  };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+    // Pas de wrapper bg-white/ombre/bordure supplémentaire – le parent fournit déjà le style.
+    // On utilise simplement une div avec les mêmes espacements internes.
+    <div>
+      {/* En-tête avec filtres */}
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
         <div>
           <h1 className="text-xl font-semibold text-slate-800">Consultation des rendez-vous</h1>
-          <p className="text-sm text-slate-400 mt-0.5">
-            {counts.tous} rendez-vous au total
-          </p>
+          <p className="text-sm text-slate-400">{counts.tous} rendez-vous au total</p>
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex flex-wrap gap-2">
           {[
             { key: 'tous', label: 'Tous', color: 'bg-slate-100 text-slate-600' },
             { key: 'confirmé', label: 'Confirmés', color: 'bg-emerald-50 text-emerald-700 border border-emerald-200' },
@@ -244,115 +203,111 @@ const AdminRendezVous: React.FC = () => {
           ].map(({ key, label, color }) => (
             <button
               key={key}
-              type="button"
-              onClick={() => setFilterStatut(key as FilterStatut)}
-              className={`text-xs font-medium px-3 py-1.5 rounded-full transition-all ${color} ${filterStatut === key ? 'ring-2 ring-offset-1 ring-blue-300' : ''}`}
+              onClick={() => setFilterStatut(key as any)}
+              className={`text-xs font-medium px-3 py-1.5 rounded-full transition-all ${color} ${
+                filterStatut === key ? 'ring-2 ring-offset-1 ring-cyan-300' : ''
+              }`}
             >
-              {label} ({counts[key as keyof typeof counts] ?? 0})
+              {label} ({counts[key as keyof typeof counts]})
             </button>
           ))}
         </div>
       </div>
 
+      {/* Message d'erreur amélioré */}
       {error && (
-        <div className="mb-4 bg-red-50 border border-red-100 rounded-xl px-4 py-3 text-sm text-red-600">
-          ⚠️ {error}
+        <div className="mb-5 bg-amber-50 border border-amber-200 rounded-xl p-4 text-amber-700 flex gap-3">
+          <AlertCircle className="h-5 w-5 flex-shrink-0" />
+          <div>
+            <p className="font-medium">Service temporairement indisponible</p>
+            <p className="text-sm text-amber-600">Vérifiez que le serveur backend est démarré (port 5000).</p>
+          </div>
         </div>
       )}
 
-      <div className="mb-4">
+      {/* Barre de recherche */}
+      <div className="relative mb-5">
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
         <input
           type="text"
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={(e) => setSearch(e.target.value)}
           placeholder="Rechercher par praticien, patient ou motif..."
-          className="w-full text-sm border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-50 text-slate-700 placeholder-slate-300"
+          className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-50"
         />
       </div>
 
+      {/* Tableau ou état vide */}
       {loading ? (
-        <Skeleton />
+        <SkeletonLoader />
       ) : filtered.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-2xl border border-slate-100">
-          <div className="text-5xl mb-3">📋</div>
-          <p className="text-sm text-slate-400">Aucun rendez-vous trouvé</p>
+        <div className="text-center py-16 border border-dashed border-slate-200 rounded-2xl bg-slate-50">
+          <Calendar className="h-12 w-12 text-slate-300 mx-auto mb-3" />
+          <p className="text-slate-400">Aucun rendez-vous trouvé</p>
           {search && (
-            <button onClick={() => setSearch('')} className="mt-3 text-xs text-blue-500 hover:text-blue-600">
+            <button onClick={() => setSearch('')} className="mt-2 text-sm text-cyan-500 hover:text-cyan-600">
               Effacer la recherche
             </button>
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
-          <div className="grid grid-cols-12 gap-3 px-4 py-3 bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-400 uppercase tracking-wide">
-            <div className="col-span-2">Date</div>
-            <div className="col-span-1">Heure</div>
-            <div className="col-span-3">Praticien</div>
-            <div className="col-span-3">Patient</div>
-            <div className="col-span-2">Motif</div>
-            <div className="col-span-1 text-right">Statut</div>
-          </div>
-
-          <div className="divide-y divide-slate-50">
-            {filtered.map(rdv => {
-              const praticien = getPraticien(rdv.praticienId);
-              const patient = getPersonne(rdv.patientId);
-              const disponibilite = getDisponibilite(rdv.slotId);
-              const cfg = STATUT_CONFIG[rdv.statut];
-
-              return (
-                <button
-                  key={rdv._id}
-                  type="button"
-                  onClick={() => setSelected(rdv)}
-                  className="w-full grid grid-cols-12 gap-3 px-4 py-3.5 text-left hover:bg-blue-50 transition-all duration-150 group cursor-pointer"
-                >
-                  <div className="col-span-2 text-xs font-medium text-slate-700 truncate">
-                    {formatDate(rdv.date)}
-                  </div>
-                  <div className="col-span-1 text-xs text-slate-500">
-                    {disponibilite ? `${disponibilite.heureDebut}` : rdv.heure || '—'}
-                  </div>
-                  <div className="col-span-3 text-xs text-slate-700 truncate">
-                    {praticien ? `Dr. ${praticien.prenom} ${praticien.nom}` : <span className="text-slate-300">—</span>}
-                  </div>
-                  <div className="col-span-3 text-xs text-slate-600 truncate">
-                    {patient ? `${patient.prenom} ${patient.nom}` : <span className="text-slate-300">—</span>}
-                  </div>
-                  <div className="col-span-2 text-xs text-slate-400 truncate">
-                    {rdv.motif || '—'}
-                  </div>
-                  <div className="col-span-1 flex justify-end">
-                    {cfg ? (
-                      <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex items-center gap-1 ${cfg.badge}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
-                        {cfg.label}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-slate-400">{rdv.statut}</span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="px-4 py-3 border-t border-slate-100 bg-slate-50">
-            <p className="text-xs text-slate-400">
-              {filtered.length} résultat{filtered.length !== 1 ? 's' : ''}
-              {search && ` pour "${search}"`}
-              {filterStatut !== 'tous' && ` · filtre : ${filterStatut}`}
-            </p>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-slate-50 border-b border-slate-100">
+              <tr className="text-xs font-semibold text-slate-400 uppercase">
+                <th className="px-4 py-3 text-left">Date</th>
+                <th className="px-4 py-3 text-left">Heure</th>
+                <th className="px-4 py-3 text-left">Praticien</th>
+                <th className="px-4 py-3 text-left">Patient</th>
+                <th className="px-4 py-3 text-left">Motif</th>
+                <th className="px-4 py-3 text-right">Statut</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50">
+              {filtered.map((rdv) => {
+                const praticien = getPraticien(rdv.praticienId);
+                const patient = getPersonne(rdv.patientId);
+                const slot = getDisponibilite(rdv.slotId);
+                const cfg = STATUT_CONFIG[rdv.statut];
+                return (
+                  <tr
+                    key={rdv._id}
+                    onClick={() => setSelected(rdv)}
+                    className="hover:bg-cyan-50/30 cursor-pointer transition"
+                  >
+                    <td className="px-4 py-3 text-sm text-slate-700">{formatDate(rdv.date)}</td>
+                    <td className="px-4 py-3 text-sm text-slate-500">
+                      {slot ? slot.heureDebut : rdv.heure}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-slate-700">
+                      {praticien ? `Dr. ${praticien.prenom} ${praticien.nom}` : '—'}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-slate-600">
+                      {patient ? `${patient.prenom} ${patient.nom}` : '—'}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-slate-400">{rdv.motif || '—'}</td>
+                    <td className="px-4 py-3 text-right">
+                      {cfg && (
+                        <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full ${cfg.badge}`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
+                          {cfg.label}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <div className="border-t px-4 py-3 bg-slate-50 text-xs text-slate-400">
+            {filtered.length} résultat{filtered.length > 1 ? 's' : ''}
+            {search && ` pour "${search}"`}
+            {filterStatut !== 'tous' && ` · filtre : ${filterStatut}`}
           </div>
         </div>
       )}
 
-      {selected && (
-        <DetailModal
-          rdv={selected}
-          onClose={() => setSelected(null)}
-        />
-      )}
+      {selected && <DetailModal rdv={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 };

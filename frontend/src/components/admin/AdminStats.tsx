@@ -24,7 +24,7 @@ const StatCard: React.FC<StatCardProps> = ({ label, value, sub, color }) => (
   </div>
 )
 
-// ── BarChart simple SVG ──
+// ── BarChart simple SVG (couleurs modifiées en cyan) ──
 interface BarChartProps {
   data: { mois: string; count: number }[]
 }
@@ -40,7 +40,7 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
         <div key={i} className="flex-1 flex flex-col items-center gap-1">
           <span className="text-xs text-slate-400">{d.count}</span>
           <div
-            className="w-full rounded-t-lg bg-blue-200 hover:bg-blue-300 transition-all cursor-default"
+            className="w-full rounded-t-lg bg-cyan-200 hover:bg-cyan-300 transition-all cursor-default"
             style={{ height: `${Math.max((d.count / max) * height, 6)}px` }}
             title={`${d.mois} : ${d.count} RDV`}
           />
@@ -126,13 +126,13 @@ const AdminStats: React.FC = () => {
 
   return (
     <div>
-      {/* Compteurs */}
+      {/* Compteurs - couleur modifiée en cyan pour "Rendez-vous" */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard
           label="Rendez-vous"
           value={stats.totalRdv}
           sub="30 derniers jours"
-          color="text-blue-500"
+          color="text-cyan-500"
         />
         <StatCard
           label="Patients"
@@ -179,7 +179,7 @@ const AdminStats: React.FC = () => {
         </div>
       </div>
 
-      {/* Graphiques */}
+      {/* Graphiques - couleurs modifiées en cyan */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
           <div className="flex items-center gap-2 mb-1">
@@ -204,7 +204,7 @@ const AdminStats: React.FC = () => {
                   </div>
                   <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-blue-500 transition-all duration-700"
+                      className="h-full rounded-full bg-cyan-500 transition-all duration-700"
                       style={{ width: `${praticien.tauxOccupation}%` }}
                     />
                   </div>
@@ -223,4 +223,4 @@ const AdminStats: React.FC = () => {
   )
 }
 
-export default AdminStats
+export default AdminStats;

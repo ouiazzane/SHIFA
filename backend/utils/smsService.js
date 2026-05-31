@@ -17,8 +17,10 @@ if (process.env.TWILIO_SID && process.env.TWILIO_TOKEN) {
  * @param {string} telephone - numéro du patient (10 chiffres ou format international)
  * @param {string} message   - texte du SMS
  * @param {ObjectId} patientId - référence Personne
+ * @param {ObjectId} rdvId - référence RendezVous
  */
-const envoyerSMS = async (telephone, message, patientId) => {
+// ✅ MODIFICATION 9 : Ajout du 4ème paramètre rdvId
+const envoyerSMS = async (telephone, message, patientId, rdvId) => {
   if (!client) {
     console.warn('⚠️  SMS ignoré — Twilio non configuré');
     return;
@@ -36,22 +38,27 @@ const envoyerSMS = async (telephone, message, patientId) => {
       to: telephone
     });
 
-    // envoyer() — enregistrement Notification
+    // ✅ MODIFICATION 10 : Ajout de statut: 'envoyé' et rdv: rdvId
     await Notification.create({
       type: 'sms_rappel',
       message,
       dateEnvoi: new Date(),
-      personne: patientId
+      statut: 'envoyé',        // ← AJOUTÉ
+      personne: patientId,
+      rdv: rdvId               // ← AJOUTÉ
     });
 
     console.log(`✅ SMS envoyé à ${telephone}`);
   } catch (err) {
     console.error('❌ Erreur envoi SMS:', err.message);
+    // ✅ MODIFICATION 11 : Ajout de statut: 'échec' et rdv: rdvId
     await Notification.create({
       type: 'sms_rappel',
       message: `[ECHEC] ${message}`,
       dateEnvoi: new Date(),
-      personne: patientId
+      statut: 'échec',         // ← AJOUTÉ
+      personne: patientId,
+      rdv: rdvId               // ← AJOUTÉ
     });
   }
 };

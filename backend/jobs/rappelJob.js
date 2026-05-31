@@ -41,13 +41,15 @@ const envoyerRappels = async () => {
 
       // NOTIF-02 : Email de rappel
       if (patient.email) {
-        await envoyerEmailRappel(patient.email, rdvData, patient._id);
+        // ✅ MODIFICATION 1 : Ajout du 4ème paramètre rdv._id
+        await envoyerEmailRappel(patient.email, rdvData, patient._id, rdv._id);
       }
 
       // NOTIF-03 : SMS uniquement si patient.telephone existe en base
       if (patient.telephone) {
         const smsMessage = `Rappel SHIFA : votre RDV avec Dr. ${rdv.praticienId?.nom || ''} est demain à ${rdv.heure}`;
-        await envoyerSMS(patient.telephone, smsMessage, patient._id);
+        // ✅ MODIFICATION 2 : Ajout du 4ème paramètre rdv._id
+        await envoyerSMS(patient.telephone, smsMessage, patient._id, rdv._id);
       }
     }
 
@@ -58,7 +60,6 @@ const envoyerRappels = async () => {
 };
 
 // Planification : tous les jours à 08h00 (NOTIF-02 spec)
-// cron.schedule('0 8 * * *', envoyerRappels);
 cron.schedule('0 8 * * *', envoyerRappels);
 
 console.log('⏰ [rappelJob] Rappels RDV planifiés — exécution chaque jour à 08h00');

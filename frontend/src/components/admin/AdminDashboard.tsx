@@ -1,20 +1,24 @@
 /**
  * AdminDashboard.tsx
  * Dashboard admin principal avec sidebar navigation
+ * Style header inspiré de l'interface praticien
  */
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { HeartPulse } from 'lucide-react';
 import AdminStats from './AdminStats';
 import AdminUtilisateurs from './AdminUtilisateurs';
 import AdminPlanning from './AdminPlanning';
+import AdminNotifications from './AdminNotifications'
 
-type Page = 'overview' | 'users' | 'planning';
+type Page = 'overview' | 'users' | 'planning' | 'notifications';
 
 const NAV_ITEMS: { key: Page; label: string }[] = [
   { key: 'overview', label: 'Vue d\'ensemble' },
   { key: 'users', label: 'Utilisateurs' },
   { key: 'planning', label: 'Planning' },
+  { key: 'notifications', label: 'Notifications' },
 ];
 
 const AdminDashboard: React.FC = () => {
@@ -28,104 +32,125 @@ const AdminDashboard: React.FC = () => {
     navigate('/login');
   };
 
-  return (
-    <div className="min-h-screen bg-slate-50">
+  // Fonction pour changer de page dans le dashboard
+  const handleNavigateTo = (page: Page) => {
+    setActivePage(page);
+  };
 
-      {/* Navbar */}
-      <nav className="bg-white border-b border-slate-100 px-6 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 flex items-center justify-center text-white text-sm font-bold">
-            🩺
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-white to-blue-50">
+
+      {/* ================= HEADER ================= */}
+      <header className="w-full border-b border-gray-200 bg-white/70 backdrop-blur-md sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+
+          {/* ================= LOGO ================= */}
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-cyan-100 flex items-center justify-center shadow-sm">
+              <HeartPulse className="text-cyan-600 w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-gray-800 font-semibold text-lg">
+                Administration
+              </h1>
+              <p className="text-xs text-gray-500">
+                Gestion du cabinet pédiatrique
+              </p>
+            </div>
           </div>
-          <span className="text-sm font-semibold text-slate-800">Cabinet Pédiatrique</span>
-        </div>
-        <div className="hidden md:flex items-center gap-6">
-          <a href="/" className="text-sm text-slate-500 hover:text-blue-600 transition-colors">
-            Accueil
-          </a>
-          <a href="/praticiens" className="text-sm text-slate-500 hover:text-blue-600 transition-colors">
-            Praticiens
-          </a>
-          <a href="/admin/rendez-vous" className="text-sm text-slate-500 hover:text-blue-600 transition-colors">
-            Rendez-vous
-          </a>
-        </div>
-        <div className="flex items-center gap-3">
-          <button 
-            type="button" 
+
+          {/* ================= NAVIGATION ================= */}
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
+            <a
+              href="/"
+              className="text-gray-600 hover:text-cyan-500 transition"
+            >
+              Accueil
+            </a>
+            
+            {/* Lien vers Gestion des utilisateurs (active l'onglet dans la sidebar) */}
+            <button
+              onClick={() => handleNavigateTo('users')}
+              className="text-gray-600 hover:text-cyan-500 transition cursor-pointer"
+            >
+              Utilisateurs
+            </button>
+            
+            <a
+              href="/admin/rendez-vous"
+              className="text-gray-600 hover:text-cyan-500 transition"
+            >
+              Rendez-vous
+            </a>
+          </nav>
+
+          {/* ================= LOGOUT ================= */}
+          <button
             onClick={handleLogout}
-            className="text-sm text-slate-500 hover:text-red-600 transition-all flex items-center gap-1"
+            className="bg-pink-500 hover:bg-pink-600 text-white px-5 py-2 rounded-full text-sm font-medium transition shadow-md"
           >
             Déconnexion
           </button>
-          <button 
-            type="button" 
-            className="hidden md:block text-sm font-medium text-white bg-gradient-to-r from-blue-500 to-blue-600 px-4 py-1.5 rounded-full hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm"
-          >
-            Inscription
-          </button>
+
         </div>
-      </nav>
+      </header>
 
-      {/* Hero banner */}
-      <div className="bg-gradient-to-r from-blue-50 via-teal-50 to-pink-50 px-6 md:px-8 py-6 md:py-8 border-b border-slate-100">
-        <h1 className="text-xl md:text-2xl font-semibold text-slate-800 mb-1">Dashboard Administrateur</h1>
-        <p className="text-sm text-slate-500">Vue d'ensemble et gestion du cabinet</p>
-      </div>
-
-      {/* Layout principal */}
-      <div className="flex flex-col md:flex-row gap-0 max-w-full">
-
-        {/* Sidebar - Version desktop */}
-        <aside className="hidden md:block w-64 flex-shrink-0 bg-white border-r border-slate-100 min-h-[calc(100vh-130px)] p-4">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3 px-2">
-            Navigation
+      {/* ================= HERO BANNER ================= */}
+      <div className="px-6 md:px-8 py-8">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-800 mb-2">
+            Dashboard Administrateur
+          </h1>
+          <p className="text-gray-500">
+            Vue d'ensemble et gestion complète du cabinet
           </p>
-          <nav className="flex flex-col gap-1">
-            {NAV_ITEMS.map(item => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setActivePage(item.key)}
-                className={`
-                  flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all w-full text-left
-                  ${activePage === item.key
-                    ? 'bg-blue-50 text-blue-600 font-medium'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-800'
-                  }
-                `}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-        </aside>
-
-        {/* Sidebar - Version mobile (select) */}
-        <div className="md:hidden p-4 bg-white border-b border-slate-100">
-          <label className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2 block">
-            Navigation
-          </label>
-          <select
-            value={activePage}
-            onChange={(e) => setActivePage(e.target.value as Page)}
-            className="w-full text-sm border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-300"
-          >
-            {NAV_ITEMS.map(item => (
-              <option key={item.key} value={item.key}>
-                {item.label}
-              </option>
-            ))}
-          </select>
         </div>
-
-        {/* Contenu principal */}
-        <main className="flex-1 p-4 md:p-6 min-w-0">
-          {activePage === 'overview' && <AdminStats />}
-          {activePage === 'users' && <AdminUtilisateurs />}
-          {activePage === 'planning' && <AdminPlanning />}
-        </main>
       </div>
+
+      {/* ================= LAYOUT PRINCIPAL ================= */}
+      <div className="max-w-7xl mx-auto px-6 md:px-8 pb-8">
+        <div className="flex flex-col md:flex-row gap-6">
+
+          {/* ================= SIDEBAR ================= */}
+          <aside className="w-full md:w-64 flex-shrink-0">
+            <div className="bg-white/60 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm p-4 sticky top-24">
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3 px-2">
+                Navigation
+              </p>
+              <nav className="flex flex-col gap-1">
+                {NAV_ITEMS.map(item => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setActivePage(item.key)}
+                    className={`
+                      flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all w-full text-left
+                      ${activePage === item.key
+                        ? 'bg-cyan-50 text-cyan-600 font-medium'
+                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-800'
+                      }
+                    `}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </aside>
+
+          {/* ================= CONTENU PRINCIPAL ================= */}
+          <main className="flex-1 min-w-0">
+            <div className="bg-white/60 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm p-6">
+              {activePage === 'overview' && <AdminStats />}
+              {activePage === 'users' && <AdminUtilisateurs />}
+              {activePage === 'planning' && <AdminPlanning />}
+              {activePage === 'notifications' && <AdminNotifications />}
+            </div>
+          </main>
+
+        </div>
+      </div>
+
     </div>
   );
 };

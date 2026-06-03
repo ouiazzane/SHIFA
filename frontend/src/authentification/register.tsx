@@ -4,7 +4,7 @@ import {
   Mail, Lock, User, Phone, MapPin, 
   Eye, EyeOff, AlertCircle, Baby
 } from 'lucide-react';
-import enfantImg from '../images/praticien.png'; // Remplacez par le chemin de votre image (ou utilisez l'URL ci-dessous)
+import enfantImg from '../images/praticien.png'; 
 
 interface FormData {
   nom: string;

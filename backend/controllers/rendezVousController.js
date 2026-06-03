@@ -7,8 +7,6 @@ const { envoyerEmailConfirmation } = require('../utils/emailService');
 const creerRendezVous = async (req, res) => {
   try {
     const { praticienId, slotId, motif } = req.body;
-
-   
     const patientId = req.user.id;
 
     // 1. Vérifier si le slot est libre
@@ -48,10 +46,12 @@ const creerRendezVous = async (req, res) => {
       const patient = await Personne.findById(patientId);
       const praticien = await Personne.findById(praticienId);
       if (patient?.email) {
+        // ✅ MODIFICATION 1 : Ajout du 4ème paramètre savedAppointment._id
         envoyerEmailConfirmation(
           patient.email,
           { date: savedAppointment.date, heure: savedAppointment.heure, praticien, motif },
-          patient._id
+          patient._id,
+          savedAppointment._id  // ← AJOUTÉ
         );
       }
     } catch (emailErr) {
@@ -62,7 +62,6 @@ const creerRendezVous = async (req, res) => {
 
   } catch (error) {
     console.error(error);
-
     res.status(500).json({
       message: error.message
     });
@@ -85,7 +84,6 @@ const consulterMesRendezVous = async (req, res) => {
   } catch (error) {
 
     console.error(error);
-
     res.status(500).json({
       message: error.message
     });
@@ -110,7 +108,6 @@ const consulterRendezVous = async (req, res) => {
 
   } catch (error) {
     console.error(error);
-
     res.status(500).json({
       message: error.message
     });
@@ -169,7 +166,6 @@ const modifierRendezVous = async (req, res) => {
 
   } catch (error) {
     console.error(error);
-
     res.status(500).json({
       message: error.message
     });
@@ -197,7 +193,6 @@ const annulerRendezVous = async (req, res) => {
 
     // Annuler RDV
     appointment.statut = 'annulé';
-
     await appointment.save();
 
     res.json({
@@ -207,7 +202,6 @@ const annulerRendezVous = async (req, res) => {
 
   } catch (error) {
     console.error(error);
-
     res.status(500).json({
       message: error.message
     });

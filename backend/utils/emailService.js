@@ -15,7 +15,8 @@ const transporter = nodemailer.createTransport({
  * NOTIF-01 : Envoie un email de confirmation après création d'un RDV
  * Enregistre une Notification en base (envoyer())
  */
-const envoyerEmailConfirmation = async (patientEmail, rdvData, patientId) => {
+// ✅ MODIFICATION 3 : Ajout du 4ème paramètre rdvId
+const envoyerEmailConfirmation = async (patientEmail, rdvData, patientId, rdvId) => {
   const { date, heure, praticien, motif } = rdvData;
   const dateFormatee = new Date(date).toLocaleDateString('fr-FR');
 
@@ -39,21 +40,26 @@ const envoyerEmailConfirmation = async (patientEmail, rdvData, patientId) => {
 
   try {
     await transporter.sendMail(mailOptions);
-    // envoyer() — enregistrement Notification
+    // ✅ MODIFICATION 4 : Ajout de statut: 'envoyé' et rdv: rdvId
     await Notification.create({
       type: 'email_confirmation',
       message: `Confirmation RDV du ${dateFormatee} à ${heure}`,
       dateEnvoi: new Date(),
-      personne: patientId
+      statut: 'envoyé',        // ← AJOUTÉ
+      personne: patientId,
+      rdv: rdvId               // ← AJOUTÉ
     });
     console.log(`✅ Email de confirmation envoyé à ${patientEmail}`);
   } catch (err) {
     console.error('❌ Erreur envoi email confirmation:', err.message);
+    // ✅ MODIFICATION 5 : Ajout de statut: 'échec' et rdv: rdvId
     await Notification.create({
       type: 'email_confirmation',
       message: `[ECHEC] Confirmation RDV du ${dateFormatee} à ${heure}`,
       dateEnvoi: new Date(),
-      personne: patientId
+      statut: 'échec',         // ← AJOUTÉ
+      personne: patientId,
+      rdv: rdvId               // ← AJOUTÉ
     });
   }
 };
@@ -62,7 +68,8 @@ const envoyerEmailConfirmation = async (patientEmail, rdvData, patientId) => {
  * NOTIF-02 : Envoie un email de rappel 24h avant le RDV
  * Enregistre une Notification en base (envoyer())
  */
-const envoyerEmailRappel = async (patientEmail, rdvData, patientId) => {
+// ✅ MODIFICATION 6 : Ajout du 4ème paramètre rdvId
+const envoyerEmailRappel = async (patientEmail, rdvData, patientId, rdvId) => {
   const { date, heure, praticien } = rdvData;
   const dateFormatee = new Date(date).toLocaleDateString('fr-FR');
 
@@ -86,15 +93,27 @@ const envoyerEmailRappel = async (patientEmail, rdvData, patientId) => {
 
   try {
     await transporter.sendMail(mailOptions);
+    // ✅ MODIFICATION 7 : Ajout de statut: 'envoyé' et rdv: rdvId
     await Notification.create({
       type: 'email_rappel',
       message: `Rappel RDV du ${dateFormatee} à ${heure}`,
       dateEnvoi: new Date(),
-      personne: patientId
+      statut: 'envoyé',        // ← AJOUTÉ
+      personne: patientId,
+      rdv: rdvId               // ← AJOUTÉ
     });
     console.log(`✅ Email de rappel envoyé à ${patientEmail}`);
   } catch (err) {
     console.error('❌ Erreur envoi email rappel:', err.message);
+    // ✅ MODIFICATION 8 : Ajout de statut: 'échec' et rdv: rdvId
+    await Notification.create({
+      type: 'email_rappel',
+      message: `[ECHEC] Rappel RDV du ${dateFormatee} à ${heure}`,
+      dateEnvoi: new Date(),
+      statut: 'échec',         // ← AJOUTÉ
+      personne: patientId,
+      rdv: rdvId               // ← AJOUTÉ
+    });
   }
 };
 

@@ -123,6 +123,6 @@ export async function deleteUser(id: string): Promise<{ success: boolean; messag
 
 export async function fetchAllRendezVous(): Promise<RendezVous[]> {
   await getAdminToken()
-  const res = await API.get('/rendezvous/my', { headers: authHeader() })
+  const res = await API.get('rendezvous/:id', { headers: authHeader() })
   return res.data as RendezVous[]
 }

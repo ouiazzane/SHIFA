@@ -23,6 +23,7 @@ interface UserFormData {
   email: string;
   password: string;
   telephone: string;
+  role?: 'patient' | 'praticien';
   adresse?: string;
   specialite?: string;
   numeroOrdre?: string;
@@ -30,7 +31,7 @@ interface UserFormData {
   anneesExperience?: number;
 }
 
-// ✅ SkeletonLoader déplacé EN DEHORS du composant (composant déclaré une fois)
+// ✅ SkeletonLoader déplacé EN DEHORS du composant
 const SkeletonLoader: React.FC = () => (
   <div className="space-y-3">
     {[1, 2, 3, 4].map(i => (
@@ -63,6 +64,7 @@ const AdminUtilisateurs: React.FC = () => {
     email: '',
     password: '',
     telephone: '',
+    role: 'patient',
     adresse: '',
     specialite: '',
     numeroOrdre: '',
@@ -84,40 +86,40 @@ const AdminUtilisateurs: React.FC = () => {
       const errorMessage = err instanceof Error ? err.message : 'Erreur lors du chargement';
       setError(errorMessage);
     } finally {
-      setLoading(false);
+      setLoading(false); 
     }
   }, []);
 
-  // Chargement initial avec cleanup pour éviter les erreurs
-React.useEffect(() => {
-  let ignore = false;
+  // Chargement initial avec cleanup
+  React.useEffect(() => {
+    let ignore = false;
 
-  const fetchData = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await fetchUsers(activeTab);
-      if (!ignore) {
-        setUsers(data);
+    const fetchData = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await fetchUsers(activeTab);
+        if (!ignore) {
+          setUsers(data);
+        }
+      } catch (err) {
+        if (!ignore) {
+          const errorMessage = err instanceof Error ? err.message : 'Erreur lors du chargement';
+          setError(errorMessage);
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
       }
-    } catch (err) {
-      if (!ignore) {
-        const errorMessage = err instanceof Error ? err.message : 'Erreur lors du chargement';
-        setError(errorMessage);
-      }
-    } finally {
-      if (!ignore) {
-        setLoading(false);
-      }
-    }
-  };
+    };
 
-  fetchData();
+    fetchData();
 
-  return () => {
-    ignore = true;
-  };
-}, [activeTab]); // ← Recharger quand l'onglet change
+    return () => {
+      ignore = true;
+    };
+  }, [activeTab]);
 
   // Changement d'onglet
   const handleTabChange = async (tab: UserRole) => {
@@ -146,6 +148,7 @@ React.useEffect(() => {
       email: '',
       password: '',
       telephone: '',
+      role: activeTab,
       adresse: '',
       specialite: '',
       numeroOrdre: '',
@@ -165,6 +168,7 @@ React.useEffect(() => {
       email: user.email || '',
       password: '',
       telephone: user.telephone || '',
+      role: (user as any).role || 'patient',
       adresse: (user as any).adresse || '',
       specialite: (user as any).specialite || '',
       numeroOrdre: (user as any).numeroOrdre || '',
@@ -175,9 +179,26 @@ React.useEffect(() => {
   };
 
   // Gérer les changements de formulaire
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  // Gestion du changement de rôle avec confirmation
+  const handleRoleChange = (newRole: string) => {
+    if (modalMode === 'edit' && selectedUser && selectedUser.role !== newRole) {
+      const confirm = window.confirm(
+        `⚠️ Attention : Vous allez changer le rôle de ${selectedUser.prenom} ${selectedUser.nom}\n\n` +
+        `De "${selectedUser.role}" vers "${newRole}".\n\n` +
+        `Cela modifiera ses droits d'accès dans l'application.\n\n` +
+        `Continuer ?`
+      );
+      if (confirm) {
+        setFormData(prev => ({ ...prev, role: newRole as 'patient' | 'praticien' }));
+      }
+    } else {
+      setFormData(prev => ({ ...prev, role: newRole as 'patient' | 'praticien' }));
+    }
   };
 
   // Supprimer un utilisateur
@@ -204,8 +225,7 @@ React.useEffect(() => {
 
     try {
       if (modalMode === 'create') {
-        if (activeTab === 'patient') {
-          // ✅ Utilisation d'un objet any pour éviter l'erreur de typage
+        if (formData.role === 'patient') {
           await createPatient({
             nom: formData.nom,
             prenom: formData.prenom,
@@ -216,7 +236,6 @@ React.useEffect(() => {
           } as any);
           setSuccessMsg('Patient créé avec succès');
         } else {
-          // ✅ Utilisation d'un objet any pour éviter l'erreur de typage
           await createPraticien({
             nom: formData.nom,
             prenom: formData.prenom,
@@ -231,26 +250,35 @@ React.useEffect(() => {
           setSuccessMsg('Praticien créé avec succès');
         }
       } else if (modalMode === 'edit' && selectedUser) {
-        // ✅ Utilisation d'un objet any pour l'update
         const updateData: any = {
           nom: formData.nom,
           prenom: formData.prenom,
           email: formData.email,
           telephone: formData.telephone,
+          role: formData.role,
         };
         
-        if (activeTab === 'patient') {
+        // Ajouter les champs spécifiques selon le rôle
+        if (formData.role === 'patient') {
           updateData.adresse = formData.adresse;
-        } else {
+          // Nettoyer les champs praticien
+          updateData.specialite = null;
+          updateData.numeroOrdre = null;
+          updateData.bio = null;
+          updateData.anneesExperience = null;
+        } else if (formData.role === 'praticien') {
           updateData.specialite = formData.specialite;
           updateData.numeroOrdre = formData.numeroOrdre;
           updateData.bio = formData.bio;
           updateData.anneesExperience = formData.anneesExperience;
+          // Nettoyer l'adresse
+          updateData.adresse = null;
         }
         
         if (formData.password) {
           updateData.password = formData.password;
         }
+        
         await updateUser(selectedUser._id, updateData);
         setSuccessMsg('Utilisateur modifié avec succès');
       }
@@ -280,9 +308,10 @@ React.useEffect(() => {
             {filteredUsers.length} utilisateur{filteredUsers.length !== 1 ? 's' : ''} au total
           </p>
         </div>
+        {/* BOUTON AJOUTER MODIFIÉ EN CYAN */}
         <button
           onClick={openCreateModal}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl hover:from-blue-600 hover:to-blue-700 transition shadow-sm text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-white rounded-xl transition shadow-sm text-sm font-medium"
         >
           <Plus className="h-4 w-4" />
           Ajouter un {activeTab === 'patient' ? 'patient' : 'praticien'}
@@ -359,9 +388,10 @@ React.useEffect(() => {
         <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
           {/* En-têtes tableau */}
           <div className="grid grid-cols-12 gap-3 px-5 py-3 bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-400 uppercase tracking-wide">
-            <div className="col-span-4">Nom complet</div>
-            <div className="col-span-3">Email</div>
+            <div className="col-span-3">Nom complet</div>
+            <div className="col-span-2">Email</div>
             <div className="col-span-2">Téléphone</div>
+            <div className="col-span-2">Rôle</div>
             <div className="col-span-2">
               {activeTab === 'praticien' ? 'Spécialité' : 'Adresse'}
             </div>
@@ -375,9 +405,9 @@ React.useEffect(() => {
                 key={user._id}
                 className="grid grid-cols-12 gap-3 px-5 py-3.5 items-center hover:bg-blue-50/30 transition-all"
               >
-                <div className="col-span-4 flex items-center gap-3">
+                <div className="col-span-3 flex items-center gap-3">
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-medium ${
-                    activeTab === 'patient' 
+                    user.role === 'patient' 
                       ? 'bg-gradient-to-r from-blue-400 to-blue-500'
                       : 'bg-gradient-to-r from-teal-400 to-teal-500'
                   }`}>
@@ -389,21 +419,31 @@ React.useEffect(() => {
                     </p>
                   </div>
                 </div>
-                <div className="col-span-3">
+                <div className="col-span-2">
                   <p className="text-xs text-slate-500 truncate">{user.email}</p>
                 </div>
                 <div className="col-span-2">
                   <p className="text-xs text-slate-500">{user.telephone || '—'}</p>
                 </div>
                 <div className="col-span-2">
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${
+                    user.role === 'patient' 
+                      ? 'bg-blue-100 text-blue-700'
+                      : 'bg-teal-100 text-teal-700'
+                  }`}>
+                    {user.role === 'patient' ? 'Patient' : 'Praticien'}
+                  </span>
+                </div>
+                <div className="col-span-2">
                   <p className="text-xs text-slate-500 truncate">
-                    {activeTab === 'praticien' ? (user as any).specialite : (user as any).adresse || '—'}
+                    {user.role === 'praticien' ? (user as any).specialite : (user as any).adresse || '—'}
                   </p>
                 </div>
                 <div className="col-span-1 flex justify-end gap-2">
+                  {/* BOUTON MODIFIER MODIFIÉ EN CYAN */}
                   <button
                     onClick={() => openEditModal(user)}
-                    className="p-1.5 text-slate-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50"
+                    className="p-1.5 text-slate-400 hover:text-cyan-600 transition rounded-lg hover:bg-cyan-50"
                     title="Modifier"
                   >
                     <Edit className="h-4 w-4" />
@@ -439,7 +479,7 @@ React.useEffect(() => {
               <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
                 <UserCog className="h-4 w-4 text-blue-500" />
                 {modalMode === 'create' 
-                  ? `Ajouter un ${activeTab === 'patient' ? 'patient' : 'praticien'}`
+                  ? `Ajouter un ${formData.role === 'patient' ? 'patient' : 'praticien'}`
                   : `Modifier ${selectedUser?.prenom} ${selectedUser?.nom}`
                 }
               </h3>
@@ -489,6 +529,28 @@ React.useEffect(() => {
                 </div>
               </div>
 
+              {/* Sélection du rôle */}
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Rôle *
+                </label>
+                <select
+                  name="role"
+                  value={formData.role || 'patient'}
+                  onChange={(e) => handleRoleChange(e.target.value)}
+                  className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-300"
+                  required
+                >
+                  <option value="patient">👶 Patient</option>
+                  <option value="praticien">👨‍⚕️ Praticien</option>
+                </select>
+                {modalMode === 'edit' && (
+                  <p className="text-xs text-amber-600 mt-1">
+                    ⚠️ Changer le rôle modifie les droits d'accès de l'utilisateur
+                  </p>
+                )}
+              </div>
+
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">
                   Mot de passe {modalMode === 'edit' && '(laisser vide pour ne pas modifier)'}
@@ -530,7 +592,8 @@ React.useEffect(() => {
                 </div>
               </div>
 
-              {activeTab === 'patient' ? (
+              {/* Champs spécifiques selon le rôle */}
+              {formData.role === 'patient' ? (
                 <div>
                   <label className="block text-xs font-medium text-slate-600 mb-1">Adresse</label>
                   <div className="relative">
@@ -557,7 +620,7 @@ React.useEffect(() => {
                         value={formData.specialite}
                         onChange={handleInputChange}
                         className="w-full text-sm border border-slate-200 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:border-blue-300"
-                        required
+                        required={formData.role === 'praticien'}
                       />
                     </div>
                   </div>
@@ -601,6 +664,7 @@ React.useEffect(() => {
                 </>
               )}
 
+              {/* Actions modal */}
               <div className="flex gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
@@ -609,10 +673,11 @@ React.useEffect(() => {
                 >
                   Annuler
                 </button>
+                {/* BOUTON CRÉER/MODIFIER MODIFIÉ EN CYAN */}
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 text-sm font-medium text-white bg-gradient-to-r from-blue-500 to-blue-600 py-2.5 rounded-xl hover:from-blue-600 hover:to-blue-700 transition disabled:opacity-50"
+                  className="flex-1 text-sm font-medium text-white bg-cyan-500 hover:bg-cyan-600 py-2.5 rounded-xl transition disabled:opacity-50"
                 >
                   {submitting ? 'Enregistrement...' : (modalMode === 'create' ? 'Créer' : 'Modifier')}
                 </button>

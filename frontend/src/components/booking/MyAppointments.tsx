@@ -88,7 +88,7 @@ function MyAppointments() {
             </p>
 
             <button
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/praticiens")}
               className="bg-sky-500 hover:bg-sky-600 text-white px-6 py-2.5 rounded-xl"
             >
               Réserver un rendez-vous
